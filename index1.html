@@ -1,0 +1,3872 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تنزيل الأعداد - نسخة Android</title>
+    <meta http-equiv="Content-Security-Policy" content="default-src * 'unsafe-inline' 'unsafe-eval'; script-src * 'unsafe-inline' 'unsafe-eval'; style-src * 'unsafe-inline';">
+    
+    <style>
+        /* نفس الأنماط السابقة مع إضافة تحسينات للأندرويد */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f0f2f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 15px;
+            direction: rtl;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            position: relative;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #2c3e50;
+            position: relative;
+        }
+        
+        h1 {
+            color: #2c3e50;
+            font-size: 24px;
+            margin-bottom: 5px;
+        }
+        
+        .back-btn {
+            position: absolute;
+            left: 0;
+            top: 50%;
+            transform: translateY(-50%);
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            padding: 8px 16px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+        
+        .back-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        /* شاشة طلب الصلاحيات المحسنة */
+        .permission-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.95);
+            z-index: 10000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+            direction: rtl;
+            backdrop-filter: blur(5px);
+        }
+        
+        .permission-card {
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 450px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+            animation: slideUp 0.5s ease-out;
+            border: 3px solid #3498db;
+        }
+        
+        .permission-icon {
+            font-size: 72px;
+            margin-bottom: 20px;
+            color: #3498db;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+        
+        .permission-title {
+            font-size: 26px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 15px;
+        }
+        
+        .permission-text {
+            font-size: 16px;
+            color: #7f8c8d;
+            margin-bottom: 25px;
+            line-height: 1.8;
+        }
+        
+        .permission-features {
+            text-align: right;
+            background-color: #f8f9fa;
+            padding: 20px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+        }
+        
+        .feature-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+            color: #2c3e50;
+        }
+        
+        .feature-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .feature-icon {
+            color: #27ae60;
+            font-size: 20px;
+        }
+        
+        .permission-btn {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 18px 32px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            margin-bottom: 10px;
+            box-shadow: 0 4px 15px rgba(52, 152, 219, 0.3);
+        }
+        
+        .permission-btn:hover {
+            background: linear-gradient(135deg, #2980b9, #2573a7);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(52, 152, 219, 0.4);
+        }
+        
+        .permission-skip {
+            background: none;
+            border: none;
+            color: #95a5a6;
+            font-size: 14px;
+            cursor: pointer;
+            padding: 10px;
+            text-decoration: underline;
+        }
+        
+        .permission-skip:hover {
+            color: #7f8c8d;
+        }
+        
+        /* شريط تحميل الملفات */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 9000;
+            display: none;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .loading-card {
+            background-color: white;
+            border-radius: 16px;
+            padding: 30px;
+            text-align: center;
+            max-width: 300px;
+            width: 90%;
+        }
+        
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #3498db;
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        /* منطقة رفع الملفات المحسنة */
+        .file-upload-section {
+            margin-bottom: 20px;
+        }
+        
+        .file-upload {
+            padding: 40px 20px;
+            background: linear-gradient(135deg, #f8f9fa, #e8f4fc);
+            border-radius: 16px;
+            border: 3px dashed #3498db;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-bottom: 20px;
+        }
+        
+        .file-upload:hover {
+            background: linear-gradient(135deg, #e8f4fc, #d4e9f7);
+            border-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(52, 152, 219, 0.2);
+        }
+        
+        .file-upload-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+        
+        .upload-icon {
+            font-size: 64px;
+            color: #3498db;
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .upload-text {
+            font-size: 24px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .upload-subtext {
+            font-size: 16px;
+            color: #7f8c8d;
+            background-color: white;
+            padding: 10px 20px;
+            border-radius: 30px;
+            margin-top: 10px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        /* أزرار المساعدة المحسنة */
+        .help-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        
+        .help-btn {
+            padding: 15px 25px;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 16px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 160px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        
+        .help-btn-primary {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+        }
+        
+        .help-btn-success {
+            background: linear-gradient(135deg, #27ae60, #2ecc71);
+            color: white;
+        }
+        
+        .help-btn-warning {
+            background: linear-gradient(135deg, #f39c12, #e67e22);
+            color: white;
+        }
+        
+        .help-btn-permission {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+            color: white;
+        }
+        
+        .help-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(0,0,0,0.2);
+        }
+        
+        /* نافذة المساعدة */
+        .help-modal {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: white;
+            border-radius: 20px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            z-index: 11000;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+            display: none;
+            border: 3px solid #3498db;
+        }
+        
+        .help-modal h3 {
+            color: #2c3e50;
+            font-size: 22px;
+            margin-bottom: 20px;
+            text-align: center;
+        }
+        
+        .help-steps {
+            margin: 20px 0;
+        }
+        
+        .help-step {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 12px;
+            align-items: center;
+        }
+        
+        .step-number {
+            width: 40px;
+            height: 40px;
+            background-color: #3498db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+        
+        .step-text {
+            flex: 1;
+            color: #2c3e50;
+            line-height: 1.6;
+        }
+        
+        .close-help-btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            padding: 15px;
+            width: 100%;
+            font-weight: bold;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        
+        .close-help-btn:hover {
+            background-color: #2980b9;
+        }
+        
+        /* باقي الأنماط من الكود الأصلي */
+        .classes-container {
+            display: none;
+            margin-bottom: 20px;
+        }
+        
+        .classes-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+        
+        .class-box {
+            background-color: white;
+            border-radius: 4px;
+            padding: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid #3498db;
+            text-align: center;
+            height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            color: #2c3e50;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        
+        .class-box:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+            background-color: #e8f4fc;
+        }
+        
+        .class-box.active {
+            border-color: #2ecc71;
+            background-color: #f0f9ff;
+        }
+        
+        .app-content {
+            display: none;
+        }
+        
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+        
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 16px;
+            min-width: 160px;
+        }
+        
+        .btn-success {
+            background-color: #2ecc71;
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(39, 174, 96, 0.3);
+        }
+        
+        .btn-warning {
+            background-color: #f39c12;
+            color: white;
+        }
+        
+        .btn-warning:hover {
+            background-color: #d35400;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(211, 84, 0, 0.3);
+        }
+        
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(41, 128, 185, 0.3);
+        }
+        
+        .btn-stats {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        
+        .btn-stats:hover {
+            background: linear-gradient(135deg, #5a6fd8 0%, #6b4198 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .pdf-option {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 20px;
+            background-color: #f8f9fa;
+            border-radius: 6px;
+            border: 2px solid #3498db;
+        }
+        
+        .pdf-option input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+        
+        .pdf-option label {
+            font-weight: bold;
+            color: #2c3e50;
+            cursor: pointer;
+        }
+        
+        .horizontal-edit-btn {
+            background-color: #9b59b6;
+            color: white;
+        }
+        
+        .horizontal-edit-btn:hover {
+            background-color: #8e44ad;
+        }
+        
+        .vertical-edit-btn {
+            background-color: #e74c3c;
+            color: white;
+        }
+        
+        .vertical-edit-btn:hover {
+            background-color: #c0392b;
+        }
+        
+        .table-container {
+            margin: 20px 0;
+            border-radius: 8px;
+            overflow-x: auto;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .students-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+            font-size: 16px;
+            background-color: white;
+            min-width: 800px;
+        }
+        
+        .students-table th {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px 10px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            white-space: nowrap;
+            font-weight: bold;
+            font-size: 16px;
+        }
+        
+        .students-table td {
+            padding: 12px 10px;
+            border-bottom: 1px solid #e0e0e0;
+            text-align: center;
+            vertical-align: middle;
+        }
+        
+        .students-table tr:nth-child(even) {
+            background-color: #f8f9fa;
+        }
+        
+        .students-table tr:hover {
+            background-color: #e8f4fc;
+        }
+        
+        .grade-display {
+            font-weight: bold;
+            font-size: 16px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            background-color: #f8f9fa;
+            display: inline-block;
+            min-width: 60px;
+            margin: 2px;
+            transition: all 0.3s;
+        }
+        
+        .grade-display.editable {
+            cursor: pointer;
+            background-color: #e8f4fc;
+            border: 2px solid #3498db;
+        }
+        
+        .grade-display.editable-vertical {
+            cursor: pointer;
+            background-color: #fef5e7;
+            border: 2px solid #e74c3c;
+        }
+        
+        .student-name {
+            font-weight: bold;
+            color: #2c3e50;
+            font-size: 16px;
+            min-width: 200px;
+        }
+        
+        .alert {
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            display: none;
+            font-size: 14px;
+            text-align: center;
+        }
+        
+        .alert-success {
+            background-color: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .alert-error {
+            background-color: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .alert-warning {
+            background-color: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+        
+        .alert-info {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .error-alert {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 10000;
+            animation: shake 0.5s ease-in-out;
+            border-left: 5px solid #e74c3c;
+            font-weight: bold;
+            max-width: 90%;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            padding: 15px 25px;
+            background-color: #f8d7da;
+            color: #721c24;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        @keyframes shake {
+            0%, 100% { transform: translateX(-50%); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(calc(-50% - 5px)); }
+            20%, 40%, 60%, 80% { transform: translateX(calc(-50% + 5px)); }
+        }
+        
+        /* نافذة التعديل المنبثقة */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background-color: white;
+            border-radius: 12px;
+            width: 95%;
+            max-width: 500px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            animation: modalSlideIn 0.3s ease-out;
+        }
+        
+        @keyframes modalSlideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 12px 12px 0 0;
+            text-align: center;
+            position: relative;
+        }
+        
+        .modal-title {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 3px;
+        }
+        
+        .modal-subtitle {
+            font-size: 16px;
+            color: #bdc3c7;
+        }
+        
+        .close-modal {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background-color 0.3s;
+        }
+        
+        .close-modal:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .student-info {
+            text-align: center;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid #f0f2f5;
+        }
+        
+        .student-name-modal {
+            font-size: 22px;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+        
+        .student-index {
+            font-size: 14px;
+            color: #7f8c8d;
+            background-color: #f8f9fa;
+            padding: 4px 12px;
+            border-radius: 15px;
+            display: inline-block;
+        }
+        
+        .horizontal-form-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-top: 10px;
+        }
+        
+        @media (max-width: 480px) {
+            .horizontal-form-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 8px;
+            }
+        }
+        
+        .grade-field-compact {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 6px;
+            padding: 10px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #3498db;
+            height: 100px;
+            justify-content: center;
+        }
+        
+        .grade-label-compact {
+            font-size: 14px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 0;
+        }
+        
+        .modal-grade-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 18px;
+            font-weight: bold;
+            text-align: center;
+            transition: all 0.3s;
+            height: 50px;
+        }
+        
+        .modal-grade-input:focus {
+            outline: none;
+            border-color: #3498db;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+        
+        .modal-grade-input.invalid {
+            border-color: #e74c3c;
+            background-color: #fdeded;
+        }
+        
+        .modal-footer {
+            padding: 15px 20px;
+            background-color: #f8f9fa;
+            border-radius: 0 0 12px 12px;
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        
+        .modal-btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 15px;
+            transition: all 0.3s;
+            flex: 1;
+            min-width: 100px;
+        }
+        
+        .modal-btn-save {
+            background-color: #2ecc71;
+            color: white;
+            display: none;
+        }
+        
+        .modal-btn-save:hover {
+            background-color: #27ae60;
+        }
+        
+        .modal-btn-next {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .modal-btn-next:hover {
+            background-color: #2980b9;
+        }
+        
+        .progress-bar {
+            margin: 12px 0;
+            height: 6px;
+            background-color: #f0f2f5;
+            border-radius: 3px;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: #2ecc71;
+            width: 0%;
+            transition: width 0.3s;
+        }
+        
+        .progress-text {
+            text-align: center;
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-bottom: 8px;
+        }
+        
+        .nav-btn {
+            padding: 10px 15px;
+            background-color: #f8f9fa;
+            border: 2px solid #3498db;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            color: #3498db;
+            transition: all 0.3s;
+            flex: 1;
+        }
+        
+        .nav-btn:hover {
+            background-color: #3498db;
+            color: white;
+        }
+        
+        .nav-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        
+        .test-info {
+            text-align: center;
+            margin-bottom: 15px;
+            padding: 8px;
+            background-color: #f0f9ff;
+            border-radius: 8px;
+            border: 2px solid #3498db;
+        }
+        
+        .test-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        
+        .test-progress {
+            font-size: 13px;
+            color: #7f8c8d;
+            margin-top: 3px;
+        }
+        
+        .grades-form-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+        
+        .grade-field-vertical {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            padding: 15px;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            border: 2px solid #e74c3c;
+        }
+        
+        .grade-label-vertical {
+            font-size: 16px;
+            font-weight: bold;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 0;
+        }
+        
+        .pdf-container {
+            position: absolute;
+            left: -9999px;
+            top: -9999px;
+            width: 21cm;
+            background-color: white;
+            padding: 1.2cm;
+            box-shadow: 0 0 20px rgba(0,0,0,0.1);
+        }
+        
+        .pdf-page {
+            page-break-after: always;
+            margin-bottom: 0.5cm;
+            border: 1px solid #ddd;
+            padding: 0.8cm;
+            background-color: white;
+        }
+        
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 8px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid #000;
+        }
+        
+        .pdf-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin: 3px 0;
+        }
+        
+        .pdf-school-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 9px;
+        }
+        
+        .pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            font-size: 10px;
+            border: 1px solid #000;
+        }
+        
+        .pdf-table th {
+            background-color: #f0f0f0;
+            border: 1px solid #000;
+            padding: 5px 3px;
+            text-align: center;
+            font-weight: bold;
+            font-size: 9px;
+        }
+        
+        .pdf-table td {
+            border: 1px solid #000;
+            padding: 4px 3px;
+            text-align: center;
+            font-size: 9px;
+        }
+        
+        .pdf-observation-cell {
+            color: #000 !important;
+            background-color: white !important;
+            font-weight: normal;
+        }
+        
+        .pdf-footer {
+            margin-top: 15px;
+            padding-top: 8px;
+            border-top: 1px solid #000;
+            text-align: center;
+            font-size: 9px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .classes-grid {
+                grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            }
+            
+            .class-box {
+                height: 55px;
+                font-size: 15px;
+                padding: 8px;
+            }
+            
+            .students-table {
+                font-size: 14px;
+                min-width: 700px;
+            }
+            
+            .btn {
+                padding: 10px 20px;
+                font-size: 14px;
+                min-width: 140px;
+            }
+            
+            .upload-icon {
+                font-size: 48px;
+            }
+            
+            .upload-text {
+                font-size: 20px;
+            }
+            
+            .file-upload {
+                padding: 30px 15px;
+            }
+            
+            .help-btn {
+                min-width: 140px;
+                padding: 12px 20px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- شاشة طلب الصلاحيات المحسنة -->
+    <div class="permission-screen" id="permissionScreen">
+        <div class="permission-card">
+            <div class="permission-icon">📱</div>
+            <div class="permission-title">الوصول إلى الملفات</div>
+            <div class="permission-text">
+                لتتمكن من تحميل ملفات XML وتحديث العلامات، نحتاج إلى صلاحية الوصول إلى الملفات على جهازك
+            </div>
+            
+            <div class="permission-features">
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    <span>قراءة ملفات XML من أي مجلد</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    <span>حفظ التغييرات على الملفات</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    <span>إنشاء وتنزيل ملفات PDF</span>
+                </div>
+                <div class="feature-item">
+                    <span class="feature-icon">✓</span>
+                    <span>الوصول إلى مجلد التنزيلات (Downloads)</span>
+                </div>
+            </div>
+            
+            <button class="permission-btn" id="requestPermissionBtn">
+                <span style="margin-left: 8px;">🔓</span> طلب الصلاحية الآن
+            </button>
+            <button class="permission-skip" id="skipPermissionBtn">
+                لاحقاً - اختر الملفات يدوياً
+            </button>
+        </div>
+    </div>
+    
+    <!-- نافذة المساعدة -->
+    <div class="help-modal" id="helpModal">
+        <h3>📋 كيفية اختيار الملفات</h3>
+        <div class="help-steps">
+            <div class="help-step">
+                <div class="step-number">1</div>
+                <div class="step-text">اضغط على "طلب الصلاحية" للسماح بالوصول إلى الملفات</div>
+            </div>
+            <div class="help-step">
+                <div class="step-number">2</div>
+                <div class="step-text">اضغط على "فتح مجلد التنزيلات" للوصول السريع</div>
+            </div>
+            <div class="help-step">
+                <div class="step-number">3</div>
+                <div class="step-text">اختر ملفات XML الخاصة بالأقسام (يمكنك اختيار عدة ملفات)</div>
+            </div>
+            <div class="help-step">
+                <div class="step-number">4</div>
+                <div class="step-text">إذا لم تتمكن من الوصول، استخدم "اختيار ملفات" يدوياً</div>
+            </div>
+        </div>
+        <button class="close-help-btn" id="closeHelpBtn">فهمت ✓</button>
+    </div>
+    
+    <!-- شاشة تحميل الملفات -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-card">
+            <div class="spinner"></div>
+            <div id="loadingMessage">جاري تحميل الملفات...</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <header>
+            <button class="back-btn" id="backBtn" style="display: none;">← العودة</button>
+            <h1>تنزيل الأعداد - نسخة Android</h1>
+        </header>
+        
+        <div class="alert" id="alertMessage"></div>
+        
+        <div class="file-upload-section">
+            <!-- منطقة رفع الملفات المحسنة -->
+            <div class="file-upload" id="fileUploadSection">
+                <label class="file-upload-label">
+                    <div class="upload-icon">📂</div>
+                    <div class="upload-text">إضافة ملفات الأقسام</div>
+                    <div class="upload-subtext" id="uploadSubtext">اختر ملفات XML (يمكنك اختيار عدة ملفات)</div>
+                    <input type="file" id="xmlFilesInput" class="file-input" accept=".xml" multiple>
+                </label>
+            </div>
+            
+            <!-- أزرار المساعدة المحسنة -->
+            <div class="help-buttons">
+                <button class="help-btn help-btn-primary" id="browseFolderBtn">
+                    <span>📂</span> فتح مجلد التنزيلات
+                </button>
+                <button class="help-btn help-btn-success" id="selectFilesBtn">
+                    <span>📁</span> اختيار ملفات
+                </button>
+                <button class="help-btn help-btn-warning" id="helpBtn">
+                    <span>❓</span> مساعدة
+                </button>
+                <button class="help-btn help-btn-permission" id="checkPermissionBtn">
+                    <span>🔐</span> التحقق من الصلاحية
+                </button>
+            </div>
+            
+            <!-- معلومات إضافية -->
+            <div style="background-color: #f8f9fa; border-radius: 8px; padding: 15px; margin-top: 10px; text-align: center; border: 1px solid #e0e0e0;">
+                <p style="color: #2c3e50; margin: 5px 0; font-size: 14px;">
+                    <span style="color: #27ae60;">✓</span> يمكنك اختيار عدة ملفات XML مرة واحدة
+                </p>
+                <p style="color: #2c3e50; margin: 5px 0; font-size: 14px;">
+                    <span style="color: #27ae60;">✓</span> تأكد من اختيار جميع ملفات الأقسام
+                </p>
+                <p style="color: #2c3e50; margin: 5px 0; font-size: 14px;">
+                    <span style="color: #27ae60;">✓</span> التطبيق سيعالج جميع الملفات المختارة
+                </p>
+            </div>
+        </div>
+        
+        <div class="classes-container" id="classesContainer">
+            <h3 style="font-size: 18px; margin-bottom: 10px;">اختر القسم:</h3>
+            <div class="classes-grid" id="classesGrid">
+                <!-- سيتم تعبئة المربعات هنا -->
+            </div>
+        </div>
+        
+        <div class="app-content" id="appContent">
+            <div class="controls">
+                <button class="btn btn-success" id="editToggleBtn">✏️ تعديل</button>
+                <button class="btn btn-warning" id="clearBtn">🗑️ مسح البيانات</button>
+                <button class="btn horizontal-edit-btn" id="editModeToggleBtn">📊 تعديل عمودي</button>
+                <button class="btn btn-stats" id="statsBtn">📊 الإحصائيات</button>
+                <button class="btn btn-primary" id="zipBtn">📦 تنزيل المجلد</button>
+                
+                <div class="pdf-option">
+                    <input type="checkbox" id="includePdfCheckbox" checked>
+                    <label for="includePdfCheckbox">إضافة ملف PDF إلى المجلد</label>
+                </div>
+            </div>
+            
+            <div class="table-container">
+                <table class="students-table" id="mainTable">
+                    <thead id="tableHeader"></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- نافذة التعديل المنبثقة -->
+    <div class="modal-overlay" id="editModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <button class="close-modal" id="closeModal">×</button>
+                <div class="modal-title" id="modalTitle">إدخال العلامات</div>
+                <div class="modal-subtitle" id="modalSubtitle">الوضع الأفقي</div>
+            </div>
+            
+            <div class="modal-body">
+                <div class="student-info" id="studentInfo">
+                    <div class="student-name-modal" id="modalStudentName">اسم التلميذ</div>
+                    <div class="student-index" id="modalStudentIndex">التلميذ 1 من 30</div>
+                </div>
+                
+                <div class="test-info" id="testInfo" style="display: none;">
+                    <div class="test-name" id="testName">إختبار كتابي</div>
+                    <div class="test-progress" id="testProgress">التلميذ 1 من 30</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div class="progress-text" id="progressText">0% مكتمل</div>
+                
+                <div class="grades-form-horizontal" id="gradesFormHorizontal"></div>
+                <div class="grades-form-vertical" id="gradesFormVertical" style="display: none;"></div>
+            </div>
+            
+            <div class="modal-footer">
+                <button class="nav-btn" id="prevStudentBtn" disabled>← السابق</button>
+                <button class="modal-btn modal-btn-save" id="modalSaveBtn">💾 حفظ</button>
+                <button class="modal-btn modal-btn-next" id="nextStudentBtn">التالي →</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- PDF Container مخفي -->
+    <div id="pdfContainer" class="pdf-container"></div>
+
+    <script>
+        // ============================================
+        // نظام الوصول إلى الملفات المحسن للأندرويد
+        // ============================================
+        
+        // التحقق من بيئة Android
+        const isAndroid = /Android/i.test(navigator.userAgent);
+        let hasStoragePermission = false;
+        
+        // عناصر واجهة الصلاحيات
+        const permissionScreen = document.getElementById('permissionScreen');
+        const helpModal = document.getElementById('helpModal');
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingMessage = document.getElementById('loadingMessage');
+        const requestPermissionBtn = document.getElementById('requestPermissionBtn');
+        const skipPermissionBtn = document.getElementById('skipPermissionBtn');
+        const browseFolderBtn = document.getElementById('browseFolderBtn');
+        const selectFilesBtn = document.getElementById('selectFilesBtn');
+        const checkPermissionBtn = document.getElementById('checkPermissionBtn');
+        const helpBtn = document.getElementById('helpBtn');
+        const closeHelpBtn = document.getElementById('closeHelpBtn');
+        const uploadSubtext = document.getElementById('uploadSubtext');
+        const fileUploadSection = document.getElementById('fileUploadSection');
+        const xmlFilesInput = document.getElementById('xmlFilesInput');
+        
+        // عرض شاشة الصلاحيات عند فتح التطبيق
+        setTimeout(() => {
+            if (isAndroid) {
+                permissionScreen.style.display = 'flex';
+            }
+        }, 500);
+        
+        // ============================================
+        // دوال المساعدة وطلب الصلاحيات
+        // ============================================
+        
+        function showLoading(message) {
+            loadingMessage.textContent = message || 'جاري التحميل...';
+            loadingOverlay.style.display = 'flex';
+        }
+        
+        function hideLoading() {
+            loadingOverlay.style.display = 'none';
+        }
+        
+        function showAlert(message, type) {
+            const alertMessage = document.getElementById('alertMessage');
+            alertMessage.textContent = message;
+            alertMessage.className = `alert alert-${type}`;
+            alertMessage.style.display = 'block';
+            
+            setTimeout(() => {
+                alertMessage.style.display = 'none';
+            }, 3000);
+        }
+        
+        function showErrorAlert(message) {
+            const existingAlerts = document.querySelectorAll('.error-alert');
+            existingAlerts.forEach(alert => alert.remove());
+            
+            const errorAlert = document.createElement('div');
+            errorAlert.className = 'error-alert';
+            errorAlert.textContent = message;
+            document.body.appendChild(errorAlert);
+            
+            setTimeout(() => {
+                errorAlert.style.opacity = '0';
+                setTimeout(() => errorAlert.remove(), 500);
+            }, 3000);
+        }
+        
+        // دالة طلب الصلاحية
+        function requestStoragePermission() {
+            showLoading('جاري طلب صلاحية الوصول إلى الملفات...');
+            
+            // محاكاة طلب الصلاحية
+            setTimeout(() => {
+                hideLoading();
+                
+                // في التطبيق الحقيقي، هنا يتم استدعاء كود Android
+                if (isAndroid && window.Android && window.Android.requestPermission) {
+                    try {
+                        const result = window.Android.requestPermission();
+                        if (result === 'granted') {
+                            permissionGranted();
+                        } else {
+                            showAlert('❌ لم يتم منح الصلاحية', 'error');
+                        }
+                    } catch (e) {
+                        permissionGranted(); // للاختبار
+                    }
+                } else {
+                    // محاكاة نجاح الصلاحية للاختبار
+                    permissionGranted();
+                }
+            }, 1500);
+        }
+        
+        function permissionGranted() {
+            hasStoragePermission = true;
+            permissionScreen.style.display = 'none';
+            uploadSubtext.textContent = '✅ لديك صلاحية الوصول للملفات - اختر ملفات XML';
+            showAlert('✅ تم منح صلاحية الوصول إلى الملفات', 'success');
+            
+            // محاولة فتح مجلد Downloads تلقائياً
+            setTimeout(() => {
+                showAlert('يمكنك الآن اختيار الملفات من أي مجلد', 'info');
+            }, 1000);
+        }
+        
+        function checkPermission() {
+            showLoading('جاري التحقق من الصلاحية...');
+            
+            setTimeout(() => {
+                hideLoading();
+                
+                if (hasStoragePermission) {
+                    showAlert('✅ لديك صلاحية الوصول إلى الملفات', 'success');
+                } else {
+                    showAlert('⚠️ الصلاحية غير مفعلة، الرجاء طلبها', 'warning');
+                    permissionScreen.style.display = 'flex';
+                }
+            }, 1000);
+        }
+        
+        // ============================================
+        // دوال اختيار الملفات المحسنة
+        // ============================================
+        
+        // دالة فتح مجلد التنزيلات
+        function openDownloadsFolder() {
+            if (isAndroid && window.Android && window.Android.openFolder) {
+                try {
+                    window.Android.openFolder('Downloads');
+                } catch (e) {
+                    fallbackFilePicker('downloads');
+                }
+            } else {
+                fallbackFilePicker('downloads');
+            }
+        }
+        
+        // دالة اختيار الملفات
+        function selectFiles() {
+            if (!hasStoragePermission) {
+                permissionScreen.style.display = 'flex';
+                return;
+            }
+            
+            // محاولة استخدام File System Access API
+            if (window.showOpenFilePicker) {
+                openModernFilePicker();
+            } else {
+                // استخدام input file العادي
+                xmlFilesInput.click();
+            }
+        }
+        
+        // استخدام File System Access API الحديث
+        async function openModernFilePicker() {
+            try {
+                showLoading('جاري فتح منتقي الملفات...');
+                
+                const handles = await window.showOpenFilePicker({
+                    multiple: true,
+                    types: [{
+                        description: 'XML Files',
+                        accept: { 'application/xml': ['.xml'] }
+                    }]
+                });
+                
+                const files = [];
+                for (const handle of handles) {
+                    const file = await handle.getFile();
+                    files.push(file);
+                }
+                
+                if (files.length > 0) {
+                    processSelectedFiles(files);
+                }
+            } catch (error) {
+                if (error.name !== 'AbortError') {
+                    console.error('خطأ في اختيار الملفات:', error);
+                    fallbackFilePicker();
+                }
+            } finally {
+                hideLoading();
+            }
+        }
+        
+        // طريقة احتياطية لاختيار الملفات
+        function fallbackFilePicker(folder) {
+            // إعادة تعيين input
+            xmlFilesInput.value = '';
+            
+            // إذا كان المطلوب فتح مجلد محدد (غير مدعوم في كل المتصفحات)
+            if (folder === 'downloads' && 'webkitdirectory' in xmlFilesInput) {
+                // محاولة استخدام directory picker
+                xmlFilesInput.setAttribute('webkitdirectory', '');
+                xmlFilesInput.setAttribute('directory', '');
+                xmlFilesInput.removeAttribute('multiple');
+                xmlFilesInput.click();
+                
+                // إعادة تعيين بعد الاختيار
+                setTimeout(() => {
+                    xmlFilesInput.setAttribute('multiple', '');
+                    xmlFilesInput.removeAttribute('webkitdirectory');
+                    xmlFilesInput.removeAttribute('directory');
+                }, 1000);
+            } else {
+                // استخدام input file عادي
+                xmlFilesInput.click();
+            }
+        }
+        
+        // معالجة الملفات المختارة
+        function processSelectedFiles(files) {
+            if (!files || files.length === 0) {
+                showAlert('لم يتم اختيار أي ملفات', 'warning');
+                return;
+            }
+            
+            const xmlFiles = Array.from(files).filter(file => 
+                file.name.toLowerCase().endsWith('.xml')
+            );
+            
+            if (xmlFiles.length === 0) {
+                showAlert('الرجاء اختيار ملفات XML فقط', 'error');
+                return;
+            }
+            
+            uploadSubtext.textContent = `✅ تم اختيار ${xmlFiles.length} ملف XML`;
+            loadXMLFilesFromList(xmlFiles);
+        }
+        
+        // ============================================
+        // دوال تحميل XML (من الكود الأصلي)
+        // ============================================
+        
+        let allClassesData = new Map();
+        let currentClassIndex = 0;
+        let classFiles = [];
+        let folderName = '';
+        let columnNames = {};
+        let currentTestType = null;
+        let currentStudentIndex = 0;
+        let isModalActive = false;
+        let isEditingEnabled = false;
+        let isVerticalMode = false;
+        // أضف هذا مع المتغيرات الأخرى (حوالي السطر 1000)
+let autoSaveInterval = null; // لمؤقت الحفظ التلقائي
+        
+        // عناصر DOM الأخرى
+        const classesContainer = document.getElementById('classesContainer');
+        const appContent = document.getElementById('appContent');
+        const classesGrid = document.getElementById('classesGrid');
+        const tableHeader = document.getElementById('tableHeader');
+        const tableBody = document.getElementById('tableBody');
+        const editToggleBtn = document.getElementById('editToggleBtn');
+        const clearBtn = document.getElementById('clearBtn');
+        const zipBtn = document.getElementById('zipBtn');
+        const backBtn = document.getElementById('backBtn');
+        const editModeToggleBtn = document.getElementById('editModeToggleBtn');
+        const statsBtn = document.getElementById('statsBtn');
+        const pdfContainer = document.getElementById('pdfContainer');
+        const includePdfCheckbox = document.getElementById('includePdfCheckbox');
+        
+        // عناصر النافذة المنبثقة
+        const editModal = document.getElementById('editModal');
+        const closeModal = document.getElementById('closeModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalSubtitle = document.getElementById('modalSubtitle');
+        const modalStudentName = document.getElementById('modalStudentName');
+        const modalStudentIndex = document.getElementById('modalStudentIndex');
+        const studentInfo = document.getElementById('studentInfo');
+        const testInfo = document.getElementById('testInfo');
+        const testName = document.getElementById('testName');
+        const testProgress = document.getElementById('testProgress');
+        const gradesFormHorizontal = document.getElementById('gradesFormHorizontal');
+        const gradesFormVertical = document.getElementById('gradesFormVertical');
+        const prevStudentBtn = document.getElementById('prevStudentBtn');
+        const nextStudentBtn = document.getElementById('nextStudentBtn');
+        const modalSaveBtn = document.getElementById('modalSaveBtn');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        
+        // ============================================
+        // أحداث الأزرار
+        // ============================================
+        
+        requestPermissionBtn.addEventListener('click', requestStoragePermission);
+        skipPermissionBtn.addEventListener('click', () => {
+            permissionScreen.style.display = 'none';
+            showAlert('يمكنك اختيار الملفات يدوياً', 'warning');
+        });
+        
+        browseFolderBtn.addEventListener('click', () => {
+            if (hasStoragePermission) {
+                openDownloadsFolder();
+            } else {
+                permissionScreen.style.display = 'flex';
+            }
+        });
+        
+        selectFilesBtn.addEventListener('click', selectFiles);
+        checkPermissionBtn.addEventListener('click', checkPermission);
+        
+        helpBtn.addEventListener('click', () => {
+            helpModal.style.display = 'block';
+        });
+        
+        closeHelpBtn.addEventListener('click', () => {
+            helpModal.style.display = 'none';
+        });
+        
+        fileUploadSection.addEventListener('click', selectFiles);
+        
+        xmlFilesInput.addEventListener('change', function(e) {
+            if (this.files && this.files.length > 0) {
+                processSelectedFiles(this.files);
+            }
+        });
+        
+        // إغلاق نافذة المساعدة عند النقر خارجها
+        window.addEventListener('click', (e) => {
+            if (e.target === helpModal) {
+                helpModal.style.display = 'none';
+            }
+        });
+        
+        // ============================================
+        // دوال تحميل ومعالجة XML (من الكود الأصلي)
+        // ============================================
+        
+        function loadXMLFilesFromList(files) {
+            if (files.length === 0) {
+                showAlert('الرجاء اختيار ملفات XML أولاً', 'error');
+                return;
+            }
+            
+            showLoading('جاري تحميل وتحليل ملفات XML...');
+            
+            const xmlFiles = files.filter(file => file.name.toLowerCase().endsWith('.xml'));
+            
+            if (xmlFiles.length === 0) {
+                hideLoading();
+                showAlert('الرجاء اختيار ملفات بصيغة XML فقط', 'error');
+                return;
+            }
+            
+            classFiles = xmlFiles;
+            allClassesData.clear();
+            
+            // تحديد اسم المجلد من أول ملف
+            const firstFileName = xmlFiles[0].name;
+            let folderPrefix = 'نتائج';
+            let trimesterCode = '31';
+            
+            const fileNameParts = firstFileName.split('_');
+            if (fileNameParts.length >= 2) {
+                folderPrefix = fileNameParts[0];
+                const lastPart = fileNameParts[fileNameParts.length - 1];
+                const trimesterMatch = lastPart.match(/(\d+)\.xml$/);
+                if (trimesterMatch) {
+                    trimesterCode = trimesterMatch[1];
+                }
+            }
+            
+            folderName = `${folderPrefix}_${trimesterCode}`;
+            
+            let loadedCount = 0;
+            const totalFiles = xmlFiles.length;
+            
+            xmlFiles.forEach((file) => {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    try {
+                        const xmlContent = e.target.result;
+                        const className = extractClassName(xmlContent, file.name);
+                        const testTypes = extractTestTypes(xmlContent);
+                        
+                        let fileTrimesterCode = trimesterCode;
+                        const fileParts = file.name.split('_');
+                        if (fileParts.length > 0) {
+                            const lastFilePart = fileParts[fileParts.length - 1];
+                            const fileMatch = lastFilePart.match(/(\d+)\.xml$/);
+                            if (fileMatch) {
+                                fileTrimesterCode = fileMatch[1];
+                            }
+                        }
+                        
+                        const originalFileName = file.name;
+                        
+                     const classData = {
+    xmlStructure: xmlContent,
+    studentsData: [],
+    className: className,
+    originalClassName: className,
+    fileName: originalFileName,
+    originalName: originalFileName,
+    originalPath: file.originalPath || null, // تخزين المسار الأصلي
+    testTypes: testTypes,
+    trimester: fileTrimesterCode,
+    filePrefix: folderPrefix,
+    lastModified: file.lastModified || Date.now()
+};
+                        parseXMLData(classData);
+                        allClassesData.set(originalFileName, classData);
+                        
+                        loadedCount++;
+                        
+                        if (loadedCount === totalFiles) {
+                            hideLoading();
+                            showAlert(`تم تحميل ${loadedCount} قسم بنجاح`, 'success');
+                            displayClassesList();
+                        }
+                    } catch (error) {
+                        loadedCount++;
+                        console.error(`خطأ في ${file.name}:`, error);
+                        showAlert(`خطأ في ${file.name}: ${error.message}`, 'error');
+                        
+                        if (loadedCount === totalFiles) {
+                            hideLoading();
+                            displayClassesList();
+                        }
+                    }
+                };
+                
+                reader.onerror = function() {
+                    loadedCount++;
+                    showAlert(`خطأ في قراءة ${file.name}`, 'error');
+                    
+                    if (loadedCount === totalFiles) {
+                        hideLoading();
+                        displayClassesList();
+                    }
+                };
+                
+                reader.readAsText(file);
+            });
+        }
+        
+        function extractClassName(xmlContent, fileName) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlContent, 'application/xml');
+            
+            const parserError = xmlDoc.getElementsByTagName('parsererror');
+            if (parserError.length > 0) {
+                throw new Error('ملف XML غير صالح');
+            }
+            
+            const className = xmlDoc.getElementsByTagName('libeclass')[0]?.textContent;
+            
+            if (className) {
+                return className.trim();
+            }
+            
+            return fileName.replace('.xml', '').replace(/_/g, ' ');
+        }
+        
+        function extractTestTypes(xmlContent) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(xmlContent, 'application/xml');
+            
+            const testTypes = [];
+            const typeeprElements = xmlDoc.getElementsByTagName('typeepr');
+            
+            for (let element of typeeprElements) {
+                const codetypeepre = element.getElementsByTagName('CODETYPEEPRE')[0]?.textContent;
+                const libTypeEpr = element.getElementsByTagName('libTypeEpr')[0]?.textContent;
+                const abretypeeprear = element.getElementsByTagName('abretypeeprear')[0]?.textContent;
+                
+                if (codetypeepre) {
+                    const testName = libTypeEpr || abretypeeprear || 'اختبار';
+                    
+                    testTypes.push({
+                        code: codetypeepre,
+                        name: testName.trim(),
+                        coefficient: codetypeepre === '40' ? 2 : 1
+                    });
+                }
+            }
+            
+            if (testTypes.length === 0) {
+                testTypes.push(
+                    { code: '16', name: 'عدد مشروع', coefficient: 1 },
+                    { code: '20', name: 'إختبار كتابي', coefficient: 1 },
+                    { code: '40', name: 'فرض تأليفي', coefficient: 2 }
+                );
+            }
+            
+            return testTypes;
+        }
+        
+        function parseXMLData(classData) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(classData.xmlStructure, 'application/xml');
+            
+            const notelevElements = xmlDoc.getElementsByTagName('noteelev');
+            const studentsMap = new Map();
+            const testTypes = classData.testTypes;
+            
+            for (let element of notelevElements) {
+                const numOrdre = element.getElementsByTagName('numOrdre')[0]?.textContent;
+                const prenomnom = element.getElementsByTagName('prenomnom')[0]?.textContent;
+                const idenelev = element.getElementsByTagName('IDENELEV')[0]?.textContent;
+                const obseprof = element.getElementsByTagName('obseprof')[0]?.textContent;
+                
+                if (!studentsMap.has(idenelev)) {
+                    const studentData = {
+                        order: parseInt(numOrdre) || 0,
+                        name: prenomnom || 'طالب',
+                        id: idenelev || `id_${numOrdre}`,
+                        grades: {},
+                        observation: obseprof || ''
+                    };
+                    
+                    testTypes.forEach(test => {
+                        studentData.grades[test.code] = null;
+                    });
+                    
+                    studentsMap.set(idenelev, studentData);
+                }
+            }
+            
+            for (let element of notelevElements) {
+                const idenelev = element.getElementsByTagName('IDENELEV')[0]?.textContent;
+                const codetypeepre = element.getElementsByTagName('CODETYPEEPRE')[0]?.textContent;
+                const noteelev = element.getElementsByTagName('NOTEEPRE')[0]?.textContent;
+                
+                if (idenelev && codetypeepre && studentsMap.has(idenelev)) {
+                    const student = studentsMap.get(idenelev);
+                    const testExists = testTypes.some(test => test.code === codetypeepre);
+                    
+                    if (testExists) {
+                        let gradeValue = null;
+                        if (noteelev && noteelev !== '--.--') {
+                            const parsed = parseFloat(noteelev);
+                            if (!isNaN(parsed)) {
+                                gradeValue = parsed;
+                            }
+                        }
+                        student.grades[codetypeepre] = gradeValue;
+                    }
+                }
+            }
+            
+            classData.studentsData = Array.from(studentsMap.values());
+            classData.studentsData.sort((a, b) => a.order - b.order);
+        }
+        
+        function formatGradeForDisplay(value) {
+            if (value === null || value === undefined || isNaN(value)) {
+                return '--.--';
+            }
+            
+            const numValue = Math.max(0, Math.min(20, parseFloat(value)));
+            const formatted = numValue.toFixed(2);
+            
+            if (numValue < 10 && numValue > 0 && !formatted.startsWith('0')) {
+                return '0' + formatted;
+            }
+            
+            return formatted;
+        }
+        
+        function isEmptyGrade(value) {
+            if (value === null || value === undefined) return true;
+            const strValue = String(value).trim();
+            return strValue === '' || strValue === '--.--' || strValue === '00.00' || isNaN(parseFloat(strValue));
+        }
+        
+        // ============================================
+        // دوال عرض القوائم والبيانات (من الكود الأصلي)
+        // ============================================
+        
+        function displayClassesList() {
+            if (allClassesData.size === 0) {
+                showAlert('لا توجد بيانات لعرضها', 'warning');
+                return;
+            }
+            
+            classesGrid.innerHTML = '';
+            
+            const classesArray = Array.from(allClassesData.values());
+            const sortedClasses = sortClassesByName(classesArray);
+            
+            sortedClasses.forEach((classData, index) => {
+                const box = document.createElement('div');
+                box.className = 'class-box';
+                box.title = classData.className;
+                box.textContent = classData.className;
+                box.dataset.filename = classData.fileName;
+                box.dataset.sortIndex = index;
+                box.addEventListener('click', () => loadClassData(classData.fileName));
+                classesGrid.appendChild(box);
+            });
+            
+            fileUploadSection.style.display = 'none';
+            classesContainer.style.display = 'block';
+            backBtn.style.display = 'none';
+        }
+        
+        function sortClassesByName(classesArray) {
+            return classesArray.sort((a, b) => {
+                const aInfo = extractClassInfo(a.className);
+                const bInfo = extractClassInfo(b.className);
+                
+                if (aInfo.grade !== bInfo.grade) {
+                    if (aInfo.grade === 'سابعة' && bInfo.grade === 'تاسعة') return -1;
+                    if (aInfo.grade === 'تاسعة' && bInfo.grade === 'سابعة') return 1;
+                }
+                
+                return aInfo.number - bInfo.number;
+            });
+        }
+        
+        function extractClassInfo(className) {
+            const pattern = /(سابعة|تاسعة)\s+أساسي\s+(\d+)/;
+            const match = className.match(pattern);
+            
+            if (match) {
+                return {
+                    grade: match[1],
+                    number: parseInt(match[2])
+                };
+            }
+            
+            return {
+                grade: '',
+                number: 999
+            };
+        }
+        
+        function loadClassData(filename) {
+            const classData = allClassesData.get(filename);
+            if (!classData) {
+                showAlert('لم يتم العثور على بيانات القسم', 'error');
+                return;
+            }
+            
+            if (classData.studentsData.length === 0) {
+                parseXMLData(classData);
+            }
+            
+            currentClassIndex = Array.from(allClassesData.keys()).indexOf(filename);
+            displayClassData(classData, false);
+            
+            classesContainer.style.display = 'none';
+            appContent.style.display = 'block';
+            backBtn.style.display = 'block';
+            
+            document.querySelectorAll('.class-box').forEach(box => {
+                box.classList.remove('active');
+                if (box.dataset.filename === filename) {
+                    box.classList.add('active');
+                }
+            });
+            
+            editToggleBtn.disabled = false;
+            editModeToggleBtn.disabled = false;
+            statsBtn.disabled = false;
+            
+            if (isEditingEnabled) {
+                enableTableClickEditing();
+                updateCellAppearanceForMode();
+            }
+        }
+        
+        function displayClassData(classData, showObservations = false) {
+            tableHeader.innerHTML = '';
+            const headerRow = document.createElement('tr');
+            
+            const nameHeader = document.createElement('th');
+            nameHeader.textContent = 'التلميذ';
+            nameHeader.style.width = '25%';
+            headerRow.appendChild(nameHeader);
+            
+            if (classData.testTypes && classData.testTypes.length > 0) {
+                classData.testTypes.forEach(test => {
+                    const gradeHeader = document.createElement('th');
+                    gradeHeader.textContent = test.name;
+                    gradeHeader.style.width = `${70 / classData.testTypes.length}%`;
+                    gradeHeader.className = `column-type-${test.code}`;
+                    headerRow.appendChild(gradeHeader);
+                });
+            } else {
+                ['عدد مشروع', 'إختبار كتابي', 'فرض تأليفي'].forEach(name => {
+                    const gradeHeader = document.createElement('th');
+                    gradeHeader.textContent = name;
+                    gradeHeader.style.width = '23%';
+                    headerRow.appendChild(gradeHeader);
+                });
+            }
+            
+            if (showObservations) {
+                const observationHeader = document.createElement('th');
+                observationHeader.textContent = 'ملاحظات الأستاذ';
+                observationHeader.style.width = '15%';
+                headerRow.appendChild(observationHeader);
+            }
+            
+            tableHeader.appendChild(headerRow);
+            tableBody.innerHTML = '';
+            
+            if (classData.studentsData && classData.studentsData.length > 0) {
+                classData.studentsData.forEach((student, index) => {
+                    const row = document.createElement('tr');
+                    row.dataset.studentIndex = index;
+                    
+                    const nameCell = document.createElement('td');
+                    nameCell.className = 'student-name';
+                    nameCell.textContent = student.name;
+                    row.appendChild(nameCell);
+                    
+                    if (classData.testTypes && classData.testTypes.length > 0) {
+                        classData.testTypes.forEach(test => {
+                            const gradeCell = document.createElement('td');
+                            const gradeDisplay = document.createElement('div');
+                            gradeDisplay.className = `grade-display column-type-${test.code}`;
+                            
+                            if (student.grades && student.grades[test.code] !== null && student.grades[test.code] !== undefined) {
+                                gradeDisplay.textContent = formatGradeForDisplay(student.grades[test.code]);
+                            } else {
+                                gradeDisplay.textContent = '--.--';
+                            }
+                            
+                            gradeDisplay.dataset.gradeType = test.code;
+                            gradeDisplay.dataset.studentIndex = index;
+                            gradeDisplay.dataset.testName = test.name;
+                            
+                            gradeCell.appendChild(gradeDisplay);
+                            row.appendChild(gradeCell);
+                        });
+                    } else {
+                        for (let i = 0; i < 3; i++) {
+                            const gradeCell = document.createElement('td');
+                            const gradeDisplay = document.createElement('div');
+                            gradeDisplay.className = 'grade-display';
+                            gradeDisplay.textContent = '--.--';
+                            gradeDisplay.dataset.gradeType = i.toString();
+                            gradeDisplay.dataset.studentIndex = index;
+                            gradeCell.appendChild(gradeDisplay);
+                            row.appendChild(gradeCell);
+                        }
+                    }
+                    
+                    if (showObservations) {
+                        const observationCell = document.createElement('td');
+                        observationCell.innerHTML = `<div>${student.observation || ''}</div>`;
+                        row.appendChild(observationCell);
+                    }
+                    
+                    tableBody.appendChild(row);
+                });
+            } else {
+                const emptyRow = document.createElement('tr');
+                const emptyCell = document.createElement('td');
+                emptyCell.colSpan = (classData.testTypes ? classData.testTypes.length : 3) + (showObservations ? 2 : 1);
+                emptyCell.textContent = 'لا توجد بيانات لعرضها';
+                emptyCell.style.textAlign = 'center';
+                emptyCell.style.padding = '30px';
+                emptyRow.appendChild(emptyCell);
+                tableBody.appendChild(emptyRow);
+            }
+            
+            if (isEditingEnabled) {
+                enableTableClickEditing();
+                updateCellAppearanceForMode();
+            }
+        }
+        
+        // ============================================
+        // دوال التعديل (من الكود الأصلي مع تحسينات)
+        // ============================================
+        
+   // تعديل دالة toggleEditing
+function toggleEditing() {
+    isEditingEnabled = !isEditingEnabled;
+    
+    if (isEditingEnabled) {
+        editToggleBtn.textContent = '💾 حفظ الملف';
+        editToggleBtn.className = 'btn btn-success';
+        enableTableClickEditing();
+        showAlert('وضع التعديل نشط - انقر على أي علامة للتعديل', 'success');
+    } else {
+        editToggleBtn.textContent = '✏️ تعديل';
+        editToggleBtn.className = 'btn btn-primary';
+        disableTableClickEditing();
+        saveAndUpdateTable();
+    }
+}
+        function toggleEditMode() {
+            isVerticalMode = !isVerticalMode;
+            
+            if (isVerticalMode) {
+                editModeToggleBtn.textContent = '✏️ تعديل أفقي';
+                editModeToggleBtn.className = 'btn horizontal-edit-btn';
+                showAlert('تم تفعيل التعديل العمودي', 'success');
+            } else {
+                editModeToggleBtn.textContent = '📊 تعديل عمودي';
+                editModeToggleBtn.className = 'btn vertical-edit-btn';
+                showAlert('تم تفعيل التعديل الأفقي', 'success');
+            }
+            
+            updateCellAppearanceForMode();
+        }
+        
+        function enableTableClickEditing() {
+            const gradeDisplays = document.querySelectorAll('.grade-display');
+            
+            gradeDisplays.forEach(display => {
+                display.style.cursor = 'pointer';
+                display.addEventListener('click', handleCellClick);
+            });
+            
+            updateCellAppearanceForMode();
+        }
+        
+        function disableTableClickEditing() {
+            const gradeDisplays = document.querySelectorAll('.grade-display');
+            
+            gradeDisplays.forEach(display => {
+                display.style.cursor = 'default';
+                display.style.backgroundColor = '';
+                display.style.border = '';
+                display.style.boxShadow = '';
+                display.removeEventListener('click', handleCellClick);
+            });
+        }
+        
+        function updateCellAppearanceForMode() {
+            const gradeDisplays = document.querySelectorAll('.grade-display');
+            
+            gradeDisplays.forEach(display => {
+                if (isEditingEnabled) {
+                    if (isVerticalMode) {
+                        display.className = `grade-display column-type-${display.dataset.gradeType} editable-vertical`;
+                    } else {
+                        display.className = `grade-display column-type-${display.dataset.gradeType} editable`;
+                    }
+                } else {
+                    display.className = `grade-display column-type-${display.dataset.gradeType}`;
+                }
+            });
+        }
+        
+        function handleCellClick(e) {
+            const display = e.currentTarget;
+            const studentIndex = parseInt(display.dataset.studentIndex);
+            const gradeType = display.dataset.gradeType;
+            
+            currentStudentIndex = studentIndex;
+            
+            if (isVerticalMode) {
+                currentTestType = gradeType;
+                openEditModal();
+                loadStudentDataVertical();
+            } else {
+                openEditModal();
+                loadStudentDataHorizontal();
+                
+                setTimeout(() => {
+                    const inputs = gradesFormHorizontal.querySelectorAll('.modal-grade-input');
+                    const gradeTypes = ['16', '20', '40'];
+                    const typeIndex = gradeTypes.indexOf(gradeType);
+                    if (typeIndex !== -1 && inputs[typeIndex]) {
+                        inputs[typeIndex].focus();
+                        inputs[typeIndex].select();
+                    }
+                }, 100);
+            }
+        }
+        
+        function openEditModal() {
+            editModal.style.display = 'flex';
+            document.body.style.overflow = 'hidden';
+            isModalActive = true;
+        }
+        
+        function closeEditModal() {
+            editModal.style.display = 'none';
+            document.body.style.overflow = 'auto';
+            isModalActive = false;
+        }
+        
+        function loadStudentDataHorizontal() {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const students = classData.studentsData;
+            const currentStudent = students[currentStudentIndex];
+            const testTypes = classData.testTypes;
+            
+            modalTitle.textContent = 'إدخال العلامات';
+            modalSubtitle.textContent = 'الوضع الأفقي';
+            studentInfo.style.display = 'block';
+            testInfo.style.display = 'none';
+            gradesFormHorizontal.style.display = 'block';
+            gradesFormVertical.style.display = 'none';
+            
+            modalStudentName.textContent = currentStudent.name;
+            modalStudentIndex.textContent = `التلميذ ${currentStudentIndex + 1} من ${students.length}`;
+            
+            updateProgress();
+            prevStudentBtn.disabled = currentStudentIndex === 0;
+            
+            if (currentStudentIndex === students.length - 1) {
+                modalSaveBtn.style.display = 'block';
+                nextStudentBtn.style.display = 'none';
+            } else {
+                modalSaveBtn.style.display = 'none';
+                nextStudentBtn.style.display = 'block';
+            }
+            
+            gradesFormHorizontal.innerHTML = '';
+            
+            const gridContainer = document.createElement('div');
+            gridContainer.className = 'horizontal-form-grid';
+            gridContainer.style.gridTemplateColumns = `repeat(${Math.min(3, testTypes.length)}, 1fr)`;
+            
+            testTypes.forEach((test, index) => {
+                const gradeField = document.createElement('div');
+                gradeField.className = 'grade-field-compact';
+                gradeField.title = test.name;
+                
+                const gradeLabel = document.createElement('div');
+                gradeLabel.className = 'grade-label-compact';
+                gradeLabel.textContent = test.name.length > 4 ? test.name.substring(0, 4) + '…' : test.name;
+                
+                const gradeInput = document.createElement('input');
+                gradeInput.type = 'tel';
+                gradeInput.inputMode = 'decimal';
+                gradeInput.className = 'modal-grade-input';
+                gradeInput.dataset.gradeType = test.code;
+                gradeInput.dataset.fullName = test.name;
+                gradeInput.placeholder = '--.--';
+                
+                if (currentStudent.grades[test.code] !== null) {
+                    gradeInput.value = formatGradeForDisplay(currentStudent.grades[test.code]);
+                } else {
+                    gradeInput.value = '--.--';
+                }
+                
+                setupInputSelection(gradeInput);
+                
+                gradeInput.addEventListener('keydown', (e) => {
+                    if (e.key === 'Enter') {
+                        e.preventDefault();
+                        
+                        if (!validateModalGrade(gradeInput)) {
+                            setTimeout(() => {
+                                gradeInput.focus();
+                                const length = gradeInput.value.length;
+                                gradeInput.setSelectionRange(length, length);
+                            }, 50);
+                            return;
+                        }
+                        
+                        if (index < testTypes.length - 1) {
+                            const nextInput = gridContainer.querySelectorAll('.modal-grade-input')[index + 1];
+                            if (nextInput) {
+                                nextInput.focus();
+                                nextInput.select();
+                            }
+                        } else {
+                            let allValid = true;
+                            const allInputs = gridContainer.querySelectorAll('.modal-grade-input');
+                            
+                            for (let input of allInputs) {
+                                if (!validateModalGrade(input)) {
+                                    allValid = false;
+                                    break;
+                                }
+                            }
+                            
+                            if (allValid) {
+                                goToNextStudent();
+                            }
+                        }
+                    }
+                });
+                
+                gradeInput.addEventListener('focus', function() {
+                    if (this.value === '--.--') {
+                        this.value = '';
+                    }
+                });
+                
+                gradeInput.addEventListener('blur', function() {
+                    validateModalGrade(this);
+                    if (this.value.trim() === '') {
+                        this.value = '--.--';
+                    }
+                });
+                
+                gradeField.appendChild(gradeLabel);
+                gradeField.appendChild(gradeInput);
+                gridContainer.appendChild(gradeField);
+            });
+            
+            if (testTypes.length < 3) {
+                for (let i = testTypes.length; i < 3; i++) {
+                    const emptyField = document.createElement('div');
+                    emptyField.className = 'grade-field-compact';
+                    emptyField.style.visibility = 'hidden';
+                    emptyField.style.opacity = '0';
+                    gridContainer.appendChild(emptyField);
+                }
+            }
+            
+            gradesFormHorizontal.appendChild(gridContainer);
+            
+            setTimeout(() => {
+                const firstInput = gridContainer.querySelector('.modal-grade-input');
+                if (firstInput) {
+                    firstInput.focus();
+                    firstInput.select();
+                }
+            }, 50);
+        }
+        
+        function loadStudentDataVertical() {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const students = classData.studentsData;
+            const currentStudent = students[currentStudentIndex];
+            const testTypes = classData.testTypes;
+            
+            if (!currentTestType && testTypes.length > 0) {
+                currentTestType = testTypes[0].code;
+            }
+            
+            const currentTest = testTypes.find(t => t.code === currentTestType) || testTypes[0];
+            
+            modalTitle.textContent = 'إدخال العلامات';
+            modalSubtitle.textContent = 'الوضع العمودي';
+            studentInfo.style.display = 'none';
+            testInfo.style.display = 'block';
+            gradesFormHorizontal.style.display = 'none';
+            gradesFormVertical.style.display = 'block';
+            
+            testName.textContent = currentTest ? currentTest.name : 'اختبار';
+            testProgress.textContent = `التلميذ ${currentStudentIndex + 1} من ${students.length}`;
+            
+            gradesFormVertical.innerHTML = '';
+            
+            const studentInfoDiv = document.createElement('div');
+            studentInfoDiv.className = 'student-info';
+            studentInfoDiv.style.border = 'none';
+            studentInfoDiv.style.padding = '0';
+            studentInfoDiv.style.margin = '0 0 15px 0';
+            
+            const studentName = document.createElement('div');
+            studentName.className = 'student-name-modal';
+            studentName.style.fontSize = '20px';
+            studentName.textContent = currentStudent.name;
+            
+            const studentOrder = document.createElement('div');
+            studentOrder.className = 'student-index';
+            studentOrder.textContent = `الرقم: ${currentStudent.order}`;
+            
+            studentInfoDiv.appendChild(studentName);
+            studentInfoDiv.appendChild(studentOrder);
+            gradesFormVertical.appendChild(studentInfoDiv);
+            
+            const gradeField = document.createElement('div');
+            gradeField.className = 'grade-field-vertical';
+            
+            const gradeLabel = document.createElement('div');
+            gradeLabel.className = 'grade-label-vertical';
+            gradeLabel.textContent = 'العلامة';
+            
+            const gradeInput = document.createElement('input');
+            gradeInput.type = 'tel';
+            gradeInput.inputMode = 'decimal';
+            gradeInput.className = 'modal-grade-input';
+            gradeInput.dataset.gradeType = currentTestType;
+            gradeInput.placeholder = '--.--';
+            
+            if (currentStudent.grades[currentTestType] !== null) {
+                gradeInput.value = formatGradeForDisplay(currentStudent.grades[currentTestType]);
+            } else {
+                gradeInput.value = '--.--';
+            }
+            
+            setupInputSelection(gradeInput);
+            
+            gradeInput.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                    
+                    if (!validateModalGradeForVertical(gradeInput)) {
+                        setTimeout(() => {
+                            gradeInput.focus();
+                            gradeInput.select();
+                        }, 50);
+                        return;
+                    }
+                    
+                    saveCurrentStudentData();
+                    goToNextStudent();
+                }
+            });
+            
+            gradeInput.addEventListener('blur', function() {
+                if (this.value.trim() === '') {
+                    this.value = '--.--';
+                }
+            });
+            
+            gradeField.appendChild(gradeLabel);
+            gradeField.appendChild(gradeInput);
+            gradesFormVertical.appendChild(gradeField);
+            
+            updateProgress();
+            prevStudentBtn.disabled = currentStudentIndex === 0;
+            
+            modalSaveBtn.style.display = 'none';
+            nextStudentBtn.style.display = 'block';
+            
+            setTimeout(() => {
+                gradeInput.focus();
+                gradeInput.select();
+            }, 50);
+        }
+        
+        function setupInputSelection(inputElement) {
+            inputElement.addEventListener('focus', function(e) {
+                setTimeout(() => {
+                    this.select();
+                }, 10);
+            });
+            
+            inputElement.addEventListener('click', function(e) {
+                this.select();
+            });
+            
+            inputElement.addEventListener('keydown', function(e) {
+                const allowedKeys = ['0','1','2','3','4','5','6','7','8','9','.',',',
+                                    'Backspace','Delete','Tab','ArrowLeft','ArrowRight',
+                                    'Home','End','Enter'];
+                
+                if (!allowedKeys.includes(e.key) && 
+                    !(e.ctrlKey && ['a','c','v','x'].includes(e.key.toLowerCase()))) {
+                    e.preventDefault();
+                }
+            });
+            
+            inputElement.addEventListener('input', function(e) {
+                this.classList.remove('invalid');
+            });
+        }
+        
+        function validateModalGrade(inputElement) {
+            let value = inputElement.value.trim();
+            
+            inputElement.classList.remove('invalid', 'error-locked');
+            
+            if (isEmptyGrade(value)) {
+                return true;
+            }
+            
+            value = value.replace(',', '.');
+            
+            if (!/^\d*\.?\d*$/.test(value)) {
+                markAsInvalid(inputElement, '❌ الرجاء إدخال أرقام فقط');
+                return false;
+            }
+            
+            const numericValue = parseFloat(value);
+            
+            if (isNaN(numericValue)) {
+                markAsInvalid(inputElement, '❌ الرجاء إدخال رقم صحيح');
+                return false;
+            }
+            
+            if (numericValue < 0 || numericValue > 20) {
+                markAsInvalid(inputElement, '❌ العلامة يجب أن تكون بين 0 و 20 فقط');
+                return false;
+            }
+            
+            const formattedValue = formatGradeForDisplay(numericValue);
+            inputElement.value = formattedValue;
+            
+            return true;
+        }
+        
+        function validateModalGradeForVertical(inputElement) {
+            let value = inputElement.value.trim();
+            
+            inputElement.classList.remove('invalid', 'error-locked');
+            
+            if (isEmptyGrade(value)) {
+                return true;
+            }
+            
+            value = value.replace(',', '.');
+            
+            if (!/^\d*\.?\d*$/.test(value)) {
+                inputElement.classList.add('invalid');
+                showErrorAlert('❌ الرجاء إدخال أرقام فقط');
+                return false;
+            }
+            
+            const numericValue = parseFloat(value);
+            
+            if (isNaN(numericValue)) {
+                inputElement.classList.add('invalid');
+                showErrorAlert('❌ الرجاء إدخال رقم صحيح');
+                return false;
+            }
+            
+            if (numericValue < 0 || numericValue > 20) {
+                inputElement.classList.add('invalid');
+                showErrorAlert('❌ العلامة يجب أن تكون بين 0 و 20 فقط');
+                return false;
+            }
+            
+            const formattedValue = formatGradeForDisplay(numericValue);
+            inputElement.value = formattedValue;
+            
+            return true;
+        }
+        
+        function markAsInvalid(inputElement, message) {
+            inputElement.classList.add('invalid', 'error-locked');
+            showErrorAlert(message);
+            
+            inputElement.style.animation = 'shake 0.5s ease-in-out';
+            setTimeout(() => {
+                inputElement.style.animation = '';
+            }, 500);
+        }
+        
+        function validateAllFields() {
+            const inputs = isVerticalMode 
+                ? gradesFormVertical.querySelectorAll('.modal-grade-input')
+                : gradesFormHorizontal.querySelectorAll('.modal-grade-input');
+            
+            let isValid = true;
+            
+            for (let input of inputs) {
+                if (!validateModalGrade(input)) {
+                    isValid = false;
+                }
+            }
+            
+            return isValid;
+        }
+        
+        function updateGradeInTable(studentIndex, gradeType, value) {
+            const gradeDisplay = document.querySelector(`.grade-display[data-student-index="${studentIndex}"][data-grade-type="${gradeType}"]`);
+            
+            if (gradeDisplay) {
+                if (isEmptyGrade(value)) {
+                    gradeDisplay.textContent = '--.--';
+                    gradeDisplay.style.color = '#95a5a6';
+                    gradeDisplay.style.backgroundColor = '';
+                } else {
+                    const numericValue = parseFloat(value);
+                    if (!isNaN(numericValue)) {
+                        const formattedValue = formatGradeForDisplay(numericValue);
+                        gradeDisplay.textContent = formattedValue;
+                        gradeDisplay.style.color = '';
+                        
+                        if (numericValue >= 16) {
+                            gradeDisplay.style.backgroundColor = '#d4edda';
+                            gradeDisplay.style.color = '#155724';
+                        } else if (numericValue >= 10) {
+                            gradeDisplay.style.backgroundColor = '#fff3cd';
+                            gradeDisplay.style.color = '#856404';
+                        } else {
+                            gradeDisplay.style.backgroundColor = '#f8d7da';
+                            gradeDisplay.style.color = '#721c24';
+                        }
+                    }
+                }
+            }
+        }
+        
+        function updateStudentGradeFromInput(inputElement) {
+            const gradeType = inputElement.dataset.gradeType;
+            let value = inputElement.value.trim();
+            
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const student = classData.studentsData[currentStudentIndex];
+            
+            if (isEmptyGrade(value)) {
+                student.grades[gradeType] = null;
+                inputElement.value = '--.--';
+            } else {
+                value = value.replace(',', '.');
+                const numValue = parseFloat(value);
+                
+                if (isNaN(numValue) || numValue < 0 || numValue > 20) {
+                    student.grades[gradeType] = null;
+                } else {
+                    student.grades[gradeType] = parseFloat(numValue.toFixed(2));
+                    inputElement.value = formatGradeForDisplay(numValue);
+                }
+            }
+            
+            updateGradeInTable(currentStudentIndex, gradeType, student.grades[gradeType]);
+        }
+        
+        function updateProgress() {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const students = classData.studentsData;
+            
+            if (isVerticalMode) {
+                let completedCount = 0;
+                students.forEach(student => {
+                    if (student.grades[currentTestType] !== null) {
+                        completedCount++;
+                    }
+                });
+                
+                const progressPercentage = Math.round((completedCount / students.length) * 100);
+                progressFill.style.width = `${progressPercentage}%`;
+                progressText.textContent = `${progressPercentage}% مكتمل (${completedCount}/${students.length})`;
+            } else {
+                let completedCount = 0;
+                students.forEach(student => {
+                    const allGradesExist = classData.testTypes.every(test => 
+                        student.grades[test.code] !== null
+                    );
+                    if (allGradesExist) completedCount++;
+                });
+                
+                const progressPercentage = Math.round((completedCount / students.length) * 100);
+                progressFill.style.width = `${progressPercentage}%`;
+                progressText.textContent = `${progressPercentage}% مكتمل (${completedCount}/${students.length})`;
+            }
+        }
+        
+        function goToPreviousStudent() {
+            saveCurrentStudentData();
+            
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const students = classData.studentsData;
+            
+            if (currentStudentIndex > 0) {
+                currentStudentIndex--;
+                
+                if (isVerticalMode) {
+                    loadStudentDataVertical();
+                } else {
+                    loadStudentDataHorizontal();
+                }
+            }
+        }
+        
+        function goToNextStudent() {
+            if (!validateAllFields()) {
+                showErrorAlert('⚠️ يوجد أخطاء في المدخلات، الرجاء تصحيحها قبل المتابعة');
+                
+                const invalidInput = (isVerticalMode 
+                    ? gradesFormVertical 
+                    : gradesFormHorizontal).querySelector('.modal-grade-input.invalid');
+                
+                if (invalidInput) {
+                    invalidInput.focus();
+                    invalidInput.select();
+                }
+                
+                return;
+            }
+            
+            saveCurrentStudentData();
+            
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const students = classData.studentsData;
+            
+            if (currentStudentIndex < students.length - 1) {
+                currentStudentIndex++;
+                
+                if (isVerticalMode) {
+                    loadStudentDataVertical();
+                } else {
+                    loadStudentDataHorizontal();
+                }
+            } else {
+                if (!isVerticalMode) {
+                    closeEditModal();
+                    saveAndUpdateTable();
+                    showAlert('✅ تم إدخال جميع العلامات بنجاح', 'success');
+                } else {
+                    const testTypes = classData.testTypes;
+                    const currentIndex = testTypes.findIndex(t => t.code === currentTestType);
+                    
+                    if (currentIndex < testTypes.length - 1) {
+                        currentTestType = testTypes[currentIndex + 1].code;
+                        currentStudentIndex = 0;
+                        loadStudentDataVertical();
+                    } else {
+                        closeEditModal();
+                        saveAndUpdateTable();
+                        showAlert('✅ تم إدخال جميع الاختبارات بنجاح', 'success');
+                    }
+                }
+            }
+        }
+        
+        function saveCurrentStudentData() {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            const currentStudent = classData.studentsData[currentStudentIndex];
+            
+            if (isVerticalMode) {
+                const gradeInput = gradesFormVertical.querySelector('.modal-grade-input');
+                if (gradeInput) {
+                    const gradeType = gradeInput.dataset.gradeType;
+                    let value = gradeInput.value.trim();
+                    
+                    if (isEmptyGrade(value)) {
+                        currentStudent.grades[gradeType] = null;
+                    } else {
+                        value = value.replace(',', '.');
+                        const numValue = parseFloat(value);
+                        
+                        if (!isNaN(numValue) && numValue >= 0 && numValue <= 20) {
+                            currentStudent.grades[gradeType] = parseFloat(numValue.toFixed(2));
+                        } else {
+                            currentStudent.grades[gradeType] = null;
+                        }
+                    }
+                    
+                    updateGradeInTable(currentStudentIndex, gradeType, currentStudent.grades[gradeType]);
+                }
+            } else {
+                const inputs = gradesFormHorizontal.querySelectorAll('.modal-grade-input');
+                inputs.forEach(input => {
+                    const gradeType = input.dataset.gradeType;
+                    let value = input.value.trim();
+                    
+                    if (isEmptyGrade(value)) {
+                        currentStudent.grades[gradeType] = null;
+                    } else {
+                        value = value.replace(',', '.');
+                        const numValue = parseFloat(value);
+                        
+                        if (!isNaN(numValue) && numValue >= 0 && numValue <= 20) {
+                            currentStudent.grades[gradeType] = parseFloat(numValue.toFixed(2));
+                        } else {
+                            currentStudent.grades[gradeType] = null;
+                        }
+                    }
+                    
+                    updateGradeInTable(currentStudentIndex, gradeType, currentStudent.grades[gradeType]);
+                });
+            }
+            
+            updateAllObservations(classData);
+        }
+        
+        function saveModalData() {
+            if (!validateAllFields()) {
+                showErrorAlert('⚠️ عدد خاطئ');
+                return;
+            }
+            
+            saveCurrentStudentData();
+            
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            updateAllObservations(classData);
+            
+            closeEditModal();
+            displayClassData(classData, true);
+            
+            showAlert('✅ تم حفظ جميع البيانات بنجاح', 'success');
+        }
+        
+        function calculateAverage(student) {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            
+            let total = 0;
+            let totalWeight = 0;
+            
+            classData.testTypes.forEach(test => {
+                if (student.grades[test.code] !== null) {
+                    total += student.grades[test.code] * test.coefficient;
+                    totalWeight += test.coefficient;
+                } else {
+                    totalWeight += test.coefficient;
+                }
+            });
+            
+            if (totalWeight === 0) return null;
+            return total / totalWeight;
+        }
+        
+        function calculateObservation(average) {
+            if (average >= 19) {
+                return 'نتاىج ممتازة';
+            } else if (average >= 17) {
+                return 'نتاىج مشرقة';
+            } else if (average >= 15) {
+                return 'نتاىج حسنة';
+            } else if (average >= 13) {
+                return 'قريب من الحسن';
+            } else if (average >= 12) {
+                return 'نتائج مرضية';
+            } else if (average >= 11) {
+                return 'فوق المتوسط';
+            } else if (average >= 10) {
+                return 'متوسط';
+            } else if (average >= 8) {
+                return 'دون المتوسط';
+            } else {
+                return 'نتائج ضعيفة';
+            }
+        }
+        
+        function updateAllObservations(classData) {
+            classData.studentsData.forEach(student => {
+                let allEmpty = true;
+                
+                if (classData.testTypes) {
+                    allEmpty = classData.testTypes.every(test => 
+                        student.grades[test.code] === null || student.grades[test.code] === undefined
+                    );
+                } else {
+                    allEmpty = student.grades['16'] === null && 
+                              student.grades['20'] === null && 
+                              student.grades['40'] === null;
+                }
+                
+                if (allEmpty) {
+                    student.observation = 'بدون علامات';
+                    student.average = null;
+                } else {
+                    const average = calculateAverage(student);
+                    if (average !== null) {
+                        student.observation = calculateObservation(average);
+                        student.average = average;
+                    } else {
+                        student.observation = 'نتائج ضعيفة';
+                        student.average = 0;
+                    }
+                }
+            });
+        }
+        
+    // تعديل دالة saveAndUpdateTable للحفظ على الملف الأصلي
+function saveAndUpdateTable() {
+    const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+    const classData = allClassesData.get(currentFilename);
+    
+    if (!classData) {
+        showAlert('لا يوجد ملف مفتوح', 'error');
+        return;
+    }
+    
+    showLoading('جاري تجهيز الملف...');
+    
+    updateAllObservations(classData);
+    const updatedXML = updateXMLContent(classData);
+    
+    setTimeout(() => {
+        hideLoading();
+        
+        // استخراج اسم المجلد للتوجيه
+        const fileParts = classData.fileName.split('_');
+        const folderName = fileParts.length > 2 ? fileParts[0] + '_' + fileParts[fileParts.length-1].replace('.xml', '') : '1621152310_32';
+        
+        const userConfirmed = confirm(
+            '📁 **حفظ الملف المعدل**\n\n' +
+            'لحفظ التعديلات واستبدال الملف الأصلي:\n\n' +
+            '1️⃣ اضغط "موافق" لبدء تحميل الملف\n' +
+            '2️⃣ انتظر حتى تظهر نافذة الحفظ\n' +
+            '3️⃣ اختر المجلد: Documents > Ahmed_Zaydi > ' + folderName + '\n' +
+            '4️⃣ تأكد من اسم الملف: ' + classData.fileName + '\n' +
+            '5️⃣ اضغط "حفظ" لاستبدال الملف القديم\n\n' +
+            '⚠️ **تنبيه:** إذا ظهر الاسم مع (1) في آخره، امسح (1) ليصبح مطابقاً للأصلي.\n\n' +
+            'هل تريد المتابعة؟'
+        );
+        
+        if (userConfirmed) {
+            // إنشاء ملف XML
+            const blob = new Blob([updatedXML], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = classData.fileName;
+            
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                
+                // تحديث البيانات
+                allClassesData.set(classData.fileName, classData);
+                
+                showAlert(
+                    '✅ تم تحميل الملف بنجاح\n' +
+                    '📁 الرجاء حفظه في المجلد: Documents/Ahmed_Zaydi/' + folderName,
+                    'success'
+                );
+            }, 100);
+        } else {
+            showAlert('تم إلغاء الحفظ', 'info');
+        }
+    }, 500);
+}
+// دالة احتياطية للحفظ (للاختبار على المتصفح)
+function fallbackSave(updatedXML, classData) {
+    const saveMethod = confirm(
+        'هل تريد حفظ الملف؟\n\n' +
+        '✓ OK: حفظ نسخة جديدة (اختر المجلد)\n' +
+        '✓ Cancel: العودة دون حفظ'
+    );
+    
+    if (saveMethod) {
+        const blob = new Blob([updatedXML], { type: 'application/xml' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = classData.fileName;
+        
+        document.body.appendChild(a);
+        a.click();
+        
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            allClassesData.set(classData.fileName, classData);
+            showAlert(`✅ تم تحميل الملف: ${classData.fileName}`, 'success');
+        }, 100);
+    }
+}
+
+ // طريقة بديلة باستخدام نافذة اختيار الملفات
+function fallbackSaveWithPrompt(updatedXML, classData) {
+    // إنشاء blob للملف
+    const blob = new Blob([updatedXML], { type: 'application/xml' });
+    const url = URL.createObjectURL(blob);
+    
+    // إنشاء رابط تحميل
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = classData.fileName;
+    
+    // رسالة توجيهية للمستخدم
+    const userConfirmed = confirm(
+        '📁 خطوات حفظ الملف واستبدال الأصلي:\n\n' +
+        '1️⃣ اضغط OK لبدء التحميل\n' +
+        '2️⃣ اختر المجلد الذي يحتوي الملف الأصلي\n' +
+        '3️⃣ اختر "حفظ" لاستبدال الملف القديم\n\n' +
+        'هل تريد المتابعة؟'
+    );
+    
+    if (userConfirmed) {
+        document.body.appendChild(a);
+        a.click();
+        
+        setTimeout(() => {
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            
+            // تحديث البيانات
+            allClassesData.set(classData.fileName, classData);
+            
+            showAlert(
+                '✅ تم تحميل الملف\n' +
+                'الرجاء حفظه في مجلد الملف الأصلي لاستبداله',
+                'success'
+            );
+        }, 100);
+    }
+}
+
+// إضافة دالة للحفظ السريع (بدون نافذة)
+function quickSave() {
+    const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+    const classData = allClassesData.get(currentFilename);
+    
+    if (!classData) return;
+    
+    updateAllObservations(classData);
+    allClassesData.set(currentFilename, classData);
+    displayClassData(classData, true);
+    
+    showAlert('✅ تم حفظ البيانات في الذاكرة مؤقتاً', 'success');
+}
+// إضافة زر للحفظ السريع
+function addQuickSaveButton() {
+    const controls = document.querySelector('.controls');
+    
+    const quickSaveBtn = document.createElement('button');
+    quickSaveBtn.className = 'btn btn-info';
+    quickSaveBtn.innerHTML = '⚡ حفظ مؤقت';
+    quickSaveBtn.style.backgroundColor = '#17a2b8';
+    quickSaveBtn.addEventListener('click', quickSave);
+    
+    controls.appendChild(quickSaveBtn);
+}
+// دالة للحفظ التلقائي عند إغلاق التطبيق أو تغيير القسم
+function autoSaveCurrentClass() {
+    if (allClassesData.size === 0 || currentClassIndex === undefined) return;
+    
+    const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+    const classData = allClassesData.get(currentFilename);
+    
+    if (classData) {
+        updateAllObservations(classData);
+        allClassesData.set(currentFilename, classData);
+        console.log(`تم حفظ ${classData.className} في الذاكرة`);
+    }
+}
+
+// دالة جديدة لحفظ جميع الملفات المفتوحة
+function saveAllFiles() {
+    if (allClassesData.size === 0) {
+        showAlert('لا توجد ملفات مفتوحة', 'error');
+        return;
+    }
+    
+    showLoading('جاري حفظ جميع الملفات...');
+    
+    let savedCount = 0;
+    const totalFiles = allClassesData.size;
+    
+    allClassesData.forEach((classData, filename) => {
+        updateAllObservations(classData);
+        const updatedXML = updateXMLContent(classData);
+        
+        if (isAndroid && window.Android && window.Android.saveFile) {
+            try {
+                const result = window.Android.saveFile(
+                    filename,
+                    updatedXML,
+                    classData.filePrefix
+                );
+                
+                if (result === 'success') {
+                    savedCount++;
+                }
+            } catch (e) {
+                console.error(`خطأ في حفظ ${filename}:`, e);
+            }
+        } else {
+            savedCount++;
+        }
+    });
+    
+    setTimeout(() => {
+        hideLoading();
+        showAlert(`✅ تم حفظ ${savedCount} من ${totalFiles} ملف بنجاح`, 'success');
+    }, 1000);
+}
+
+        function clearAllData() {
+            if (!confirm('هل أنت متأكد من مسح جميع العلامات والملاحظات في هذا القسم؟')) {
+                return;
+            }
+            
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            
+            classData.studentsData.forEach(student => {
+                classData.testTypes.forEach(test => {
+                    student.grades[test.code] = null;
+                });
+                student.observation = '';
+                student.average = null;
+            });
+            
+            classData.studentsData.forEach((student, index) => {
+                classData.testTypes.forEach(test => {
+                    updateGradeInTable(index, test.code, null);
+                });
+            });
+            
+            showAlert('تم مسح جميع العلامات والملاحظات', 'success');
+        }
+        
+        function updateXMLContent(classData) {
+            const parser = new DOMParser();
+            const xmlDoc = parser.parseFromString(classData.xmlStructure, 'application/xml');
+            
+            const parserError = xmlDoc.getElementsByTagName('parsererror');
+            if (parserError.length > 0) {
+                console.error('خطأ في تحليل XML');
+                return classData.xmlStructure;
+            }
+            
+            const notelevElements = xmlDoc.getElementsByTagName('noteelev');
+            
+            const studentsMap = new Map();
+            classData.studentsData.forEach(student => {
+                studentsMap.set(student.order.toString(), student);
+            });
+            
+            for (let element of notelevElements) {
+                const numOrdre = element.getElementsByTagName('numOrdre')[0]?.textContent;
+                
+                if (numOrdre && studentsMap.has(numOrdre)) {
+                    const student = studentsMap.get(numOrdre);
+                    
+                    const noteelevElement = element.getElementsByTagName('NOTEEPRE')[0];
+                    const codetypeepre = element.getElementsByTagName('CODETYPEEPRE')[0]?.textContent;
+                    
+                    if (noteelevElement && codetypeepre && student.grades[codetypeepre] !== undefined) {
+                        const grade = student.grades[codetypeepre] !== null 
+                            ? student.grades[codetypeepre].toFixed(2) 
+                            : '--.--';
+                        noteelevElement.textContent = grade;
+                    }
+                    
+                    const obseprofElement = element.getElementsByTagName('obseprof')[0];
+                    if (obseprofElement && student.observation) {
+                        obseprofElement.textContent = student.observation;
+                    }
+                }
+            }
+            
+            const serializer = new XMLSerializer();
+            let updatedXML = serializer.serializeToString(xmlDoc);
+            
+            if (classData.xmlStructure.includes('<?xml')) {
+                const xmlDeclaration = classData.xmlStructure.match(/<\?xml.*?\?>/);
+                if (xmlDeclaration) {
+                    updatedXML = xmlDeclaration[0] + '\n' + updatedXML.replace(/<\?xml.*?\?>/, '');
+                }
+            }
+            
+            return updatedXML;
+        }
+        
+    // تعديل دالة goBackToClasses لحفظ التغييرات قبل العودة
+function goBackToClasses() {
+    // حفظ التغييرات تلقائياً قبل العودة
+    autoSaveCurrentClass();
+    
+    classesContainer.style.display = 'block';
+    appContent.style.display = 'none';
+    backBtn.style.display = 'none';
+    
+    document.querySelectorAll('.class-box').forEach(box => {
+        box.classList.remove('active');
+    });
+    
+    editModeToggleBtn.disabled = true;
+    statsBtn.disabled = true;
+    
+    showAlert('تم حفظ البيانات في الذاكرة', 'info');
+}
+        // ============================================
+        // دوال PDF والتنزيل
+        // ============================================
+        
+        function generatePDFContent() {
+            pdfContainer.innerHTML = '';
+            
+            const classesArray = Array.from(allClassesData.values());
+            const sortedClasses = sortClassesByName(classesArray);
+            
+            sortedClasses.forEach((classData, classIndex) => {
+                updateAllObservations(classData);
+                
+                const pageDiv = document.createElement('div');
+                pageDiv.className = 'pdf-page';
+                
+                const headerDiv = document.createElement('div');
+                headerDiv.className = 'pdf-header';
+                
+                headerDiv.innerHTML = `
+                    <div style="font-size: 10px; font-weight: bold;">الجمهورية التونسية وزارة التربية</div>
+                    <div class="pdf-title">بطاقة تحصيل أعداد الثلاثي الأول</div>
+                    <div style="font-size: 9px; margin: 3px 0;">2026/2025 السنة الدراسية :</div>
+                `;
+                
+                const schoolInfoDiv = document.createElement('div');
+                schoolInfoDiv.className = 'pdf-school-info';
+                schoolInfoDiv.innerHTML = `
+                    <div>المندوبية الجهوية للتربية بن عروس</div>
+                    <div>المدرسة الإعدادية حي القصر</div>
+                `;
+                
+                const classInfoDiv = document.createElement('div');
+                classInfoDiv.className = 'pdf-school-info';
+                
+                const displayClassName = classData.className
+                    .replace(/أ[سص]ا[سص]ي/g, 'أساسي')
+                    .replace(/ا[سص]ا[سص]ي/g, 'أساسي');
+                
+                classInfoDiv.innerHTML = `
+                    <div>القسم: ${displayClassName}</div>
+                    <div>المادة: تكنولوجيا</div>
+                `;
+                
+                const table = document.createElement('table');
+                table.className = 'pdf-table';
+                
+                let theadHTML = `
+                    <tr>
+                        <th style="width: 5%;">م</th>
+                        <th style="width: 25%;">الإسم و اللقب</th>
+                        <th style="width: 15%;">اسم الولي</th>
+                `;
+                
+                const columnWidth = Math.floor(40 / classData.testTypes.length);
+                classData.testTypes.forEach(test => {
+                    theadHTML += `<th style="width: ${columnWidth}%;">${test.name}</th>`;
+                });
+                
+                theadHTML += `<th style="width: 25%;">الملاحظات</th></tr>`;
+                
+                let tbodyHTML = '';
+                
+                classData.studentsData.forEach((student, index) => {
+                    const nameParts = student.name.split(' ');
+                    const lastName = nameParts.length > 0 ? nameParts[0] : '';
+                    const firstName = nameParts.length > 1 ? nameParts.slice(1).join(' ') : lastName;
+                    
+                    let rowHTML = `
+                        <tr>
+                            <td>${index + 1}</td>
+                            <td>${student.name}</td>
+                            <td>${firstName}</td>
+                    `;
+                    
+                    classData.testTypes.forEach(test => {
+                        const grade = student.grades[test.code] !== null ? 
+                            student.grades[test.code].toFixed(2) : '--.--';
+                        rowHTML += `<td>${grade}</td>`;
+                    });
+                    
+                    rowHTML += `<td class="pdf-observation-cell">${student.observation || ''}</td></tr>`;
+                    tbodyHTML += rowHTML;
+                });
+                
+                table.innerHTML = theadHTML + tbodyHTML;
+                
+                const footerDiv = document.createElement('div');
+                footerDiv.className = 'pdf-footer';
+                
+                footerDiv.innerHTML = `
+                    <div style="margin-bottom: 3px;">إمضاء الأستاذ:</div>
+                    <div style="display: inline-block; width: 120px; margin-top: 10px; border-top: 1px solid #000; padding-top: 3px; font-size: 9px;">
+                        الأستاذ: أحمد زايدي
+                    </div>
+                `;
+                
+                pageDiv.appendChild(headerDiv);
+                pageDiv.appendChild(schoolInfoDiv);
+                pageDiv.appendChild(classInfoDiv);
+                pageDiv.appendChild(table);
+                pageDiv.appendChild(footerDiv);
+                
+                pdfContainer.appendChild(pageDiv);
+            });
+        }
+        
+        function loadPdfLibraries() {
+            return new Promise((resolve, reject) => {
+                if (!window.html2canvas) {
+                    const script1 = document.createElement('script');
+                    script1.src = 'https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+                    script1.onload = () => {
+                        if (!window.jspdf) {
+                            const script2 = document.createElement('script');
+                            script2.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                            script2.onload = resolve;
+                            script2.onerror = reject;
+                            document.head.appendChild(script2);
+                        } else {
+                            resolve();
+                        }
+                    };
+                    script1.onerror = reject;
+                    document.head.appendChild(script1);
+                } else if (!window.jspdf) {
+                    const script = document.createElement('script');
+                    script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js';
+                    script.onload = resolve;
+                    script.onerror = reject;
+                    document.head.appendChild(script);
+                } else {
+                    resolve();
+                }
+            });
+        }
+        
+        async function createAndAddPDFToZip(zip) {
+            if (!includePdfCheckbox.checked) {
+                return;
+            }
+            
+            try {
+                generatePDFContent();
+                await loadPdfLibraries();
+                const pdfBlob = await generatePDFAsBlob();
+                const printFolder = zip.folder("print");
+                printFolder.file(`${folderName}_جميع_الأقسام.pdf`, pdfBlob);
+            } catch (error) {
+                console.error('Error creating PDF for zip:', error);
+            }
+        }
+        
+        async function generatePDFAsBlob() {
+            const { jsPDF } = window.jspdf;
+            const pdf = new jsPDF({
+                orientation: 'portrait',
+                unit: 'mm',
+                format: 'a4'
+            });
+            
+            const pages = pdfContainer.querySelectorAll('.pdf-page');
+            
+            for (let i = 0; i < pages.length; i++) {
+                const page = pages[i];
+                const canvas = await html2canvas(page, {
+                    scale: 2,
+                    useCORS: true,
+                    logging: false,
+                    backgroundColor: '#ffffff'
+                });
+                
+                const imgData = canvas.toDataURL('image/jpeg', 1.0);
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                
+                if (i > 0) {
+                    pdf.addPage();
+                }
+                
+                pdf.addImage(imgData, 'JPEG', 0, 0, imgWidth, imgHeight);
+            }
+            
+            return pdf.output('blob');
+        }
+        
+        async function downloadAllClasses() {
+            if (allClassesData.size === 0) {
+                showAlert('لا توجد أقسام لحفظها', 'error');
+                return;
+            }
+            
+            allClassesData.forEach((classData) => {
+                updateAllObservations(classData);
+            });
+            
+            showLoading('جاري إنشاء الملفات...');
+            
+            if (typeof JSZip === 'undefined') {
+                await loadJSZipLibrary();
+            }
+            
+            const zip = new JSZip();
+            
+            allClassesData.forEach((classData, originalFileName) => {
+                const updatedXML = updateXMLContent(classData);
+                zip.file(originalFileName, updatedXML);
+            });
+            
+            await createAndAddPDFToZip(zip);
+            
+            try {
+                const content = await zip.generateAsync({type: "blob"});
+                const url = URL.createObjectURL(content);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = `${folderName}.zip`;
+                
+                document.body.appendChild(a);
+                a.click();
+                
+                setTimeout(() => {
+                    document.body.removeChild(a);
+                    URL.revokeObjectURL(url);
+                }, 100);
+                
+                hideLoading();
+                showAlert(`✅ تم تنزيل المجلد: ${folderName}.zip مع جميع الأعداد المحدثة`, 'success');
+            } catch (error) {
+                hideLoading();
+                console.error('Error generating zip:', error);
+                showAlert('حدث خطأ أثناء إنشاء الملف المضغوط', 'error');
+            }
+        }
+        
+        function loadJSZipLibrary() {
+            return new Promise((resolve, reject) => {
+                if (typeof JSZip !== 'undefined') {
+                    resolve();
+                    return;
+                }
+                
+                const script = document.createElement('script');
+                script.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js';
+                script.onload = resolve;
+                script.onerror = () => {
+                    showAlert('فشل تحميل مكتبة الضغط. الرجاء التأكد من اتصال الإنترنت', 'error');
+                    reject();
+                };
+                document.head.appendChild(script);
+            });
+        }
+        
+        // ============================================
+        // دوال الإحصائيات
+        // ============================================
+        
+        function createStatisticSection() {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            
+            if (!classData || classData.studentsData.length === 0) {
+                showAlert('لا توجد بيانات لحساب الإحصائيات', 'error');
+                return;
+            }
+            
+            updateAllObservations(classData);
+            
+            const stats = calculateStatistics(classData);
+            
+            const modal = document.createElement('div');
+            modal.className = 'modal-overlay';
+            modal.id = 'statsModal';
+            modal.style.display = 'flex';
+            modal.style.zIndex = '2000';
+            
+            modal.innerHTML = `
+                <div class="modal-content" style="max-width: 95%; max-height: 90vh; overflow-y: auto; padding: 0;">
+                    <div class="modal-header" style="border-radius: 0;">
+                        <button class="close-modal" id="closeStatsModal">×</button>
+                        <div class="modal-title">الإحصائيات التفصيلية</div>
+                        <div class="modal-subtitle">${classData.className}</div>
+                    </div>
+                    <div class="modal-body" style="padding: 20px;">
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 30px;">
+                            <div style="background: #f8f9fa; border: 2px solid #3498db; border-radius: 10px; padding: 20px; text-align: center;">
+                                <div style="font-size: 32px; margin-bottom: 10px;">👥</div>
+                                <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 8px;">عدد التلاميذ</div>
+                                <div style="font-size: 28px; font-weight: bold; color: #3498db;">${stats.totalStudents}</div>
+                            </div>
+                            <div style="background: #f8f9fa; border: 2px solid #2ecc71; border-radius: 10px; padding: 20px; text-align: center;">
+                                <div style="font-size: 32px; margin-bottom: 10px;">📊</div>
+                                <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 8px;">المعدل العام</div>
+                                <div style="font-size: 28px; font-weight: bold; color: #2ecc71;">${stats.average.toFixed(2)}</div>
+                            </div>
+                            <div style="background: #f8f9fa; border: 2px solid #27ae60; border-radius: 10px; padding: 20px; text-align: center;">
+                                <div style="font-size: 32px; margin-bottom: 10px;">⭐</div>
+                                <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 8px;">أعلى معدل</div>
+                                <div style="font-size: 28px; font-weight: bold; color: #27ae60;">${stats.highest.average.toFixed(2)}</div>
+                                <div style="font-size: 12px; color: #7f8c8d; margin-top: 8px;">${stats.highest.name}</div>
+                            </div>
+                            <div style="background: #f8f9fa; border: 2px solid #e74c3c; border-radius: 10px; padding: 20px; text-align: center;">
+                                <div style="font-size: 32px; margin-bottom: 10px;">⚠️</div>
+                                <div style="font-size: 14px; color: #7f8c8d; margin-bottom: 8px;">أقل معدل</div>
+                                <div style="font-size: 28px; font-weight: bold; color: #e74c3c;">${stats.lowest.average.toFixed(2)}</div>
+                                <div style="font-size: 12px; color: #7f8c8d; margin-top: 8px;">${stats.lowest.name}</div>
+                            </div>
+                        </div>
+                        
+                        <div style="background: white; border-radius: 8px; padding: 20px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+                            <h4 style="color: #2c3e50; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f2f5; font-size: 18px; font-weight: bold;">📈 توزيع الملاحظات</h4>
+                            <div style="overflow-x: auto;">
+                                <table style="width: 100%; border-collapse: collapse; margin-top: 15px;">
+                                    <thead>
+                                        <tr>
+                                            <th style="padding: 14px 15px; background-color: #f8f9fa; font-size: 15px; font-weight: bold; text-align: center;">الملاحظة</th>
+                                            <th style="padding: 14px 15px; background-color: #f8f9fa; font-size: 15px; font-weight: bold; text-align: center;">عدد التلاميذ</th>
+                                            <th style="padding: 14px 15px; background-color: #f8f9fa; font-size: 15px; font-weight: bold; text-align: center;">النسبة</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        ${stats.observations.map(obs => `
+                                            <tr>
+                                                <td style="padding: 12px 15px; border-bottom: 1px solid #eee; text-align: center;">
+                                                    <span style="background-color: ${getObservationColor(obs.observation)}; color: white; padding: 8px 15px; border-radius: 20px; font-size: 14px; font-weight: bold; display: inline-block; min-width: 150px;">
+                                                        ${obs.observation}
+                                                    </span>
+                                                </td>
+                                                <td style="padding: 12px 15px; border-bottom: 1px solid #eee; text-align: center;">${obs.count}</td>
+                                                <td style="padding: 12px 15px; border-bottom: 1px solid #eee; text-align: center;">${obs.percentage}%</td>
+                                            </tr>
+                                        `).join('')}
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                        
+                        <div style="background: white; border-radius: 8px; padding: 20px; margin-bottom: 25px; box-shadow: 0 2px 10px rgba(0,0,0,0.08);">
+                            <h4 style="color: #2c3e50; margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #f0f2f5; font-size: 18px; font-weight: bold;">📊 توزيع المعدلات</h4>
+                            <div style="margin-top: 20px;">
+                                ${stats.gradeRanges.map(range => `
+                                    <div style="margin-bottom: 15px;">
+                                        <div style="display: flex; justify-content: space-between; margin-bottom: 8px; font-size: 14px; font-weight: bold; color: #2c3e50;">
+                                            <span>${range.range}</span>
+                                            <span style="color: ${range.color}">${range.count} (${range.percentage}%)</span>
+                                        </div>
+                                        <div style="width: 100%; height: 22px; background-color: #ecf0f1; border-radius: 11px; overflow: hidden;">
+                                            <div style="height: 100%; width: ${range.percentage}%; background-color: ${range.color}; border-radius: 11px; transition: width 0.5s ease;"></div>
+                                        </div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer" style="border-radius: 0;">
+                        <button class="modal-btn modal-btn-primary" id="closeStatsBtn" style="flex: 1; min-width: 180px; background-color: #3498db; color: white; border: none; border-radius: 8px; padding: 12px 20px; font-weight: bold;">
+                            إغلاق
+                        </button>
+                    </div>
+                </div>
+            `;
+            
+            document.body.appendChild(modal);
+            
+            document.getElementById('closeStatsModal').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+            
+            document.getElementById('closeStatsBtn').addEventListener('click', () => {
+                document.body.removeChild(modal);
+            });
+            
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    document.body.removeChild(modal);
+                }
+            });
+        }
+        
+        function calculateStatistics(classData) {
+            const students = classData.studentsData;
+            const totalStudents = students.length;
+            
+            let sum = 0;
+            let count = 0;
+            let highest = { average: -Infinity, name: '' };
+            let lowest = { average: Infinity, name: '' };
+            
+            students.forEach(student => {
+                const avg = student.average;
+                if (avg !== null) {
+                    sum += avg;
+                    count++;
+                    
+                    if (avg > highest.average) {
+                        highest.average = avg;
+                        highest.name = student.name;
+                    }
+                    
+                    if (avg < lowest.average) {
+                        lowest.average = avg;
+                        lowest.name = student.name;
+                    }
+                }
+            });
+            
+            const average = count > 0 ? sum / count : 0;
+            
+            const observationsCount = {};
+            students.forEach(student => {
+                const obs = student.observation || 'بدون ملاحظة';
+                observationsCount[obs] = (observationsCount[obs] || 0) + 1;
+            });
+            
+            const observations = Object.keys(observationsCount).map(obs => ({
+                observation: obs,
+                count: observationsCount[obs],
+                percentage: ((observationsCount[obs] / totalStudents) * 100).toFixed(1)
+            }));
+            
+            const gradeRanges = [
+                { range: '19 - 20', min: 19, max: 20, count: 0, color: '#27ae60' },
+                { range: '17 - 18.99', min: 17, max: 18.99, count: 0, color: '#2ecc71' },
+                { range: '15 - 16.99', min: 15, max: 16.99, count: 0, color: '#f39c12' },
+                { range: '13 - 14.99', min: 13, max: 14.99, count: 0, color: '#3498db' },
+                { range: '12 - 12.99', min: 12, max: 12.99, count: 0, color: '#3498db' },
+                { range: '11 - 11.99', min: 11, max: 11.99, count: 0, color: '#9b59b6' },
+                { range: '10 - 10.99', min: 10, max: 10.99, count: 0, color: '#9b59b6' },
+                { range: '8 - 9.99', min: 8, max: 9.99, count: 0, color: '#e74c3c' },
+                { range: '0 - 7.99', min: 0, max: 7.99, count: 0, color: '#c0392b' }
+            ];
+            
+            students.forEach(student => {
+                const avg = student.average;
+                if (avg !== null) {
+                    for (let range of gradeRanges) {
+                        if (avg >= range.min && avg <= range.max) {
+                            range.count++;
+                            break;
+                        }
+                    }
+                }
+            });
+            
+            gradeRanges.forEach(range => {
+                range.percentage = ((range.count / totalStudents) * 100).toFixed(1);
+            });
+            
+            return {
+                average,
+                highest,
+                lowest,
+                totalStudents,
+                observations,
+                gradeRanges
+            };
+        }
+        
+        function getObservationColor(observation) {
+            switch(observation) {
+                case 'نتاىج ممتازة': return '#27ae60';
+                case 'نتاىج مشرقة': return '#2ecc71';
+                case 'نتاىج حسنة': return '#f39c12';
+                case 'قريب من الحسن': return '#3498db';
+                case 'نتائج مرضية': return '#3498db';
+                case 'فوق المتوسط': return '#9b59b6';
+                case 'متوسط': return '#9b59b6';
+                case 'دون المتوسط': return '#e74c3c';
+                case 'نتائج ضعيفة': return '#c0392b';
+                case 'بدون علامات': return '#7f8c8d';
+                default: return '#95a5a6';
+            }
+        }
+        
+        // ============================================
+        // تهيئة الأحداث والعناصر
+        // ============================================
+        
+        editToggleBtn.addEventListener('click', toggleEditing);
+        editModeToggleBtn.addEventListener('click', toggleEditMode);
+        clearBtn.addEventListener('click', clearAllData);
+        zipBtn.addEventListener('click', downloadAllClasses);
+        backBtn.addEventListener('click', goBackToClasses);
+        statsBtn.addEventListener('click', createStatisticSection);
+        
+        closeModal.addEventListener('click', closeEditModal);
+        prevStudentBtn.addEventListener('click', goToPreviousStudent);
+        nextStudentBtn.addEventListener('click', goToNextStudent);
+        modalSaveBtn.addEventListener('click', saveModalData);
+        
+        editModal.addEventListener('click', function(e) {
+            if (e.target === editModal) {
+                closeEditModal();
+            }
+        });
+        
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && isModalActive) {
+                closeEditModal();
+            }
+        });
+        
+        // تعطيل الأزرار في البداية
+        editModeToggleBtn.disabled = true;
+        statsBtn.disabled = true;
+        
+        // تحميل مكتبة JSZip
+        loadJSZipLibrary().catch(() => {
+            console.log('JSZip library will be loaded when needed');
+        });
+        
+        // ============================================
+        // واجهة الاتصال مع Android (للتطبيق الحقيقي)
+        // ============================================
+        
+   // ============================================
+// واجهة الاتصال مع Android (للتطبيق الحقيقي)
+// ============================================
+
+window.AndroidInterface = {
+    onPermissionGranted: function() {
+        hasStoragePermission = true;
+        permissionScreen.style.display = 'none';
+        uploadSubtext.textContent = '✅ تم منح الصلاحية - اختر ملفات XML';
+        showAlert('✅ تم منح صلاحية الوصول إلى الملفات', 'success');
+        
+        // تفعيل وضع الحفظ التلقائي
+        enableAutoSave();
+    },
+    
+    onPermissionDenied: function() {
+        showAlert('❌ لم يتم منح الصلاحية، لن تتمكن من حفظ الملفات', 'error');
+    },
+    
+    onFilesSelected: function(filesJson) {
+        try {
+            const files = JSON.parse(filesJson);
+            if (files && files.length > 0) {
+                const fileObjects = files.map(f => new File([f.content], f.name, { 
+                    type: 'application/xml',
+                    lastModified: f.lastModified || Date.now()
+                }));
+                
+                fileObjects.forEach((file, index) => {
+                    file.originalPath = files[index].path;
+                });
+                
+                processSelectedFiles(fileObjects);
+            }
+        } catch (e) {
+            console.error('Error parsing files:', e);
+            showAlert('خطأ في قراءة الملفات', 'error');
+        }
+    },
+    
+    onFileSaved: function(result) {
+        if (result === 'success') {
+            showAlert('✅ تم حفظ الملف بنجاح في موقعه الأصلي', 'success');
+        } else {
+            showAlert('❌ فشل حفظ الملف', 'error');
+        }
+    }
+};
+
+// ============================================
+// نظام الحفظ التلقائي
+// ============================================
+
+function enableAutoSave() {
+    if (autoSaveInterval) {
+        clearInterval(autoSaveInterval);
+    }
+    
+    // حفظ تلقائي كل 30 ثانية
+    autoSaveInterval = setInterval(() => {
+        if (isEditingEnabled || allClassesData.size > 0) {
+            autoSaveCurrentClass();
+            console.log('تم الحفظ التلقائي في', new Date().toLocaleTimeString());
+        }
+    }, 30000);
+    
+    // حفظ عند إغلاق الصفحة
+    window.addEventListener('beforeunload', (e) => {
+        autoSaveCurrentClass();
+    });
+}
+
+// تفعيل الحفظ التلقائي إذا كان لدينا صلاحية
+if (hasStoragePermission) {
+    enableAutoSave();
+}
+
+// ============================================
+// دوال إضافية للمساعدة
+// ============================================
+function showFileInfo() {
+    const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+    const classData = allClassesData.get(currentFilename);
+    
+    if (!classData) return;
+    
+    // استخراج معلومات المجلد من اسم الملف
+    const fileParts = classData.fileName.split('_');
+    const folderName = fileParts.length > 2 ? fileParts[0] + '_' + fileParts[fileParts.length-1].replace('.xml', '') : 'غير معروف';
+    
+    const infoMessage = 
+        '📁 **معلومات الملف**\n\n' +
+        '• اسم الملف: ' + classData.fileName + '\n' +
+        '• القسم: ' + classData.className + '\n' +
+        '• عدد التلاميذ: ' + classData.studentsData.length + '\n' +
+        '• الثلاثي: ' + classData.trimester + '\n' +
+        '• المجلد المتوقع: Documents/Ahmed_Zaydi/' + folderName + '\n' +
+        '• المسار الكامل: /storage/emulated/0/Documents/Ahmed_Zaydi/' + folderName + '/' + classData.fileName + '\n\n' +
+        '📌 **طريقة الحفظ الصحيحة:**\n' +
+        '1️⃣ اضغط على زر "تعديل"\n' +
+        '2️⃣ عدّل العلامات المطلوبة\n' +
+        '3️⃣ اضغط على "حفظ الملف" (الزر الأخضر)\n' +
+        '4️⃣ اختر المجلد: Documents > Ahmed_Zaydi > ' + folderName + '\n' +
+        '5️⃣ تأكد من اسم الملف: ' + classData.fileName + '\n' +
+        '6️⃣ اضغط "حفظ" لاستبدال الملف الأصلي\n\n' +
+        '⚠️ **مهم:** إذا أضاف التطبيق "(1)" في اسم الملف، قم بمسحها يدوياً.';
+    
+    alert(infoMessage);
+}
+// دالة لحفظ نسخة احتياطية
+function saveBackup() {
+    const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+    const classData = allClassesData.get(currentFilename);
+    
+    if (!classData) return;
+    
+    updateAllObservations(classData);
+    const updatedXML = updateXMLContent(classData);
+    
+    const backupName = classData.fileName.replace('.xml', `_نسخة_احتياطية_${new Date().toISOString().slice(0,10)}.xml`);
+    
+    const blob = new Blob([updatedXML], { type: 'application/xml' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = backupName;
+    
+    document.body.appendChild(a);
+    a.click();
+    
+    setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showAlert('✅ تم إنشاء نسخة احتياطية', 'success');
+    }, 100);
+}
+
+// إضافة الأزرار الجديدة بعد تحميل الصفحة
+document.addEventListener('DOMContentLoaded', function() {
+    const controls = document.querySelector('.controls');
+    if (controls) {
+        // زر معلومات الملف
+        const fileInfoBtn = document.createElement('button');
+        fileInfoBtn.className = 'btn btn-primary';
+        fileInfoBtn.innerHTML = 'ℹ️ معلومات الملف';
+        fileInfoBtn.addEventListener('click', showFileInfo);
+        
+        // زر النسخ الاحتياطي
+        const backupBtn = document.createElement('button');
+        backupBtn.className = 'btn btn-warning';
+        backupBtn.innerHTML = '💾 نسخة احتياطية';
+        backupBtn.addEventListener('click', function() {
+            const currentFilename = Array.from(allClassesData.keys())[currentClassIndex];
+            const classData = allClassesData.get(currentFilename);
+            if (!classData) return;
+            
+            updateAllObservations(classData);
+            const updatedXML = updateXMLContent(classData);
+            
+            const backupName = classData.fileName.replace('.xml', '_نسخة_احتياطية.xml');
+            const blob = new Blob([updatedXML], { type: 'application/xml' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = backupName;
+            document.body.appendChild(a);
+            a.click();
+            setTimeout(() => {
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                showAlert('✅ تم إنشاء نسخة احتياطية', 'success');
+            }, 100);
+        });
+        
+        // زر الحفظ المؤقت
+        const quickSaveBtn = document.createElement('button');
+        quickSaveBtn.className = 'btn btn-info';
+        quickSaveBtn.innerHTML = '⚡ حفظ مؤقت';
+        quickSaveBtn.style.backgroundColor = '#17a2b8';
+        quickSaveBtn.addEventListener('click', quickSave);
+        
+        controls.appendChild(fileInfoBtn);
+        controls.appendChild(backupBtn);
+        controls.appendChild(quickSaveBtn);
+    }
+});
+    </script>
+</body>
+</html>
